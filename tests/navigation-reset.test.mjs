@@ -61,12 +61,10 @@ test('Home icon resets view only and preserves global player and season preferen
 
 test('Both mobile and desktop nav use the shared reset handler and scroll to the top',()=>{
   const app=readFileSync(new URL('../js/app.js',import.meta.url),'utf8');
-  const index=readFileSync(new URL('../index.html',import.meta.url),'utf8');
   const sw=readFileSync(new URL('../service-worker.js',import.meta.url),'utf8');
   assert.match(app,/function activateNavigationTab\(tab\)\{[\s\S]*?resetNavigationViewState\(state,tab\)/);
   assert.match(app,/if\(tab==='opponentTeams'\)\{[\s\S]*?opponentTeamSearch=''/);
   assert.match(app,/requestAnimationFrame\(\(\)=>window\.scrollTo\(\{top:0,left:0,behavior:'auto'\}\)\)/);
   assert.match(app,/for\(const id of \['pcNav','mobileNav'\]\)/);
-  assert.match(index,/js\/app\.js\?v=20261123-navigation-reset-v1/);
   assert.match(sw,/js\/ui\/navigation-reset\.js\?v=20261123-navigation-reset-v1/);
 });

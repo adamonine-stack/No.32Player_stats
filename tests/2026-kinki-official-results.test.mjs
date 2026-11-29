@@ -9,11 +9,11 @@ import { TEAMS_2026_NARA_U15_MEN, MATCHES_2026_NARA_U15_MEN } from '../js/data/2
 
 const normalized=s=>String(s).normalize('NFKC').replace(/[\s　.\-・]/g,'').toLocaleLowerCase('ja');
 const jwcEvents=VERIFIED_2026_KINKI_RESULT_EVENTS.filter(e=>e.tournament.id.includes('jwc-qualifier'));
-const combined=e=>[...e.teams,...JWC_2026_ALL_TEAM_SUPPLEMENTS[e.tournament.id]];
+const combined=e=>[...e.teams,...(JWC_2026_ALL_TEAM_SUPPLEMENTS[e.tournament.id]??[])];
 
-test('five completed 2026 Kinki JWC prefectures have separate, non-duplicated male-team entries',()=>{
-  const totals={'兵庫県':76,'大阪府':92,'滋賀県':11,'奈良県':8,'和歌山県':17};
-  assert.equal(jwcEvents.length,5);
+test('six completed 2026 Kinki JWC prefectures have separate, non-duplicated male-team entries',()=>{
+  const totals={'兵庫県':77,'京都府':39,'大阪府':162,'滋賀県':13,'奈良県':8,'和歌山県':17};
+  assert.deepEqual(jwcEvents.map(e=>e.tournament.prefecture).sort(),Object.keys(totals).sort());
   for(const e of jwcEvents){
     const teams=combined(e);
     assert.equal(teams.length,totals[e.tournament.prefecture],e.tournament.prefecture);
@@ -29,14 +29,17 @@ test('five completed 2026 Kinki JWC prefectures have separate, non-duplicated ma
     }
   }
 });
-test('Nara and Wakayama JWC brackets have independently confirmed placements for all entries',()=>{
-  for(const pref of ['奈良県','和歌山県']){
+test('Kyoto, Nara and Wakayama JWC brackets have independently confirmed placements for all entries',()=>{
+  for(const pref of ['京都府','奈良県','和歌山県']){
     const e=jwcEvents.find(x=>x.tournament.prefecture===pref);
     assert.ok(combined(e).every(x=>x.resultConfirmed!==false&&x.placementConfirmed!==false));
   }
 });
-test('unfinished Kyoto 2026 JWC must not be imported as finalized',()=>{
-  assert.equal(jwcEvents.some(x=>x.tournament.prefecture==='京都府'),false);
+test('Kyoto JWC includes a confirmed champion and runner-up',()=>{
+  const event=jwcEvents.find(x=>x.tournament.prefecture==='京都府');
+  assert.equal(event.tournament.resultStatus,'completed');
+  assert.equal(event.teams.find(x=>x.placementLabel==='優勝')?.teamName,'KYOTO DREAMERS');
+  assert.equal(event.teams.filter(x=>x.placementLabel==='準優勝').length,1);
 });
 test('CBG Hyogo is separate from summer-club tournament and contains 50 records',()=>{
   assert.equal(TEAMS_2026_CBG_HYOGO_MEN.length,50);

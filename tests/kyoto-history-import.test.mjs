@@ -59,7 +59,7 @@ test('Kyoto verified newcomer qualifiers are stored but excluded from power',()=
 });
 
 test('Kyoto 2026 school soutai top eight is represented',()=>{
-  assert.equal(TEAMS_2026_KYOTO_JHS_SOUTAI_MEN.length,8);
+  assert.equal(TEAMS_2026_KYOTO_JHS_SOUTAI_MEN.filter(team=>team.placementLabel!=='ベスト16').length,8);
   assert.equal(byTeam(TEAMS_2026_KYOTO_JHS_SOUTAI_MEN,'京都精華学園中学校').placementLabel,'優勝');
   assert.equal(byTeam(TEAMS_2026_KYOTO_JHS_SOUTAI_MEN,'亀岡中学校').placementLabel,'準優勝');
   assert.equal(byTeam(TEAMS_2026_KYOTO_JHS_SOUTAI_MEN,'城南中学校').placementLabel,'ベスト4');
