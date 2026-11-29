@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r32-shell-20261130-offline-shell-v1';
+const CACHE_NAME = 'r32-shell-20261130-opponent-identity-v1';
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -65,7 +65,8 @@ const APP_SHELL = [
   "./js/ui/mobile-modal-viewport-fit.js?v=20260912-mobile-only-v1",
   "./js/ui/game-history-view-mode.js?v=20260830-category-colors-v1",
   "./js/ui/assist-history-selection.js?v=20260901-v1",
-  "./js/app.js?v=20261130-offline-shell-v1",
+  "./js/app.js?v=20261130-opponent-identity-v1",
+  "./js/calculations/opponent-identity-repair.js",
   "./js/calculations/opponent-team-calculations.js?v=20261130-tiered-team-power-v1",
   "./js/ui/navigation-reset.js?v=20261123-navigation-reset-v1",
   "./js/core/verified-kinki-import.js",
