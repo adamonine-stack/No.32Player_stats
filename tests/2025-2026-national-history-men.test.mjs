@@ -34,7 +34,7 @@ for(const [teamName,label] of cbgTop8)assert.equal(TEAMS_2025_U15_CBG_MEN.find(t
 assert.equal(TEAMS_2025_U15_CBG_MEN.filter(team=>team.placementLabel==='出場').length,39);
 
 const nationalPlacement=(label,season='2026-27')=>({
-  tournamentId:'national-test',tournamentName:'全国大会',tournamentLevel:'national',season,
+  tournamentId:'national-test',tournamentName:'全国JWC',tournamentLevel:'national',season,
   placementLabel:label,resultConfirmed:true,teamPowerEligible:true
 });
 assert.equal(upperTournamentBonus(nationalPlacement('優勝')),200);
@@ -48,26 +48,23 @@ assert.equal(calculateSeasonalTeamRank([nationalPlacement('優勝')],{currentSea
 
 const nationalOnlyCurrent=calculateTeamPower([nationalPlacement('出場')],{currentSeason:'2026-27'});
 assert.equal(nationalOnlyCurrent.rank,null,'national result must not become official prefecture rank');
-assert.equal(nationalOnlyCurrent.prefecturePowerRank,'A+');
-assert.equal(nationalOnlyCurrent.prefecturePower,600);
-assert.equal(nationalOnlyCurrent.prefecturePowerSource,'national-inferred-current');
-assert.equal(nationalOnlyCurrent.isPrefecturePowerInferredFromNational,true);
+assert.equal(nationalOnlyCurrent.prefecturePowerRank,null);
+assert.equal(nationalOnlyCurrent.prefecturePower,0);
+assert.equal(nationalOnlyCurrent.prefecturePowerSource,null);
 assert.equal(nationalOnlyCurrent.nationalBonus,100);
-assert.equal(nationalOnlyCurrent.power,700);
+assert.equal(nationalOnlyCurrent.power,100);
 
 const nationalOnlyPrevious=calculateTeamPower([nationalPlacement('出場','2025-26')],{currentSeason:'2026-27'});
 assert.equal(nationalOnlyPrevious.rank,null);
-assert.equal(nationalOnlyPrevious.prefecturePowerRank,'A+');
-assert.equal(nationalOnlyPrevious.prefecturePower,600);
-assert.equal(nationalOnlyPrevious.prefecturePowerSource,'national-inferred-previous');
-assert.equal(nationalOnlyPrevious.isPrefecturePowerProvisional,true);
-assert.equal(nationalOnlyPrevious.isPrefecturePowerInferredFromNational,true);
+assert.equal(nationalOnlyPrevious.prefecturePowerRank,null);
+assert.equal(nationalOnlyPrevious.prefecturePower,0);
+assert.equal(nationalOnlyPrevious.prefecturePowerSource,null);
 assert.equal(nationalOnlyPrevious.nationalBonus,0);
 assert.equal(nationalOnlyPrevious.historicalAchievementBonus,6);
-assert.equal(nationalOnlyPrevious.power,606);
+assert.equal(nationalOnlyPrevious.power,6);
 
 const prefecturePlacement={
-  tournamentId:'pref-test',tournamentName:'県大会',tournamentLevel:'prefecture',season:'2026-27',
+  tournamentId:'pref-test',tournamentName:'JWC県大会',tournamentLevel:'prefecture',season:'2026-27',
   placementLabel:'ベスト8',placementRank:'B',resultConfirmed:true,teamPowerEligible:true
 };
 const currentPower=calculateTeamPower([prefecturePlacement,nationalPlacement('優勝')],{currentSeason:'2026-27'});
@@ -83,3 +80,16 @@ assert.equal(historicalPower.historicalAchievementBonus,60);
 assert.equal(historicalPower.power,460);
 
 console.log('2025-2026 national U15 men results and Team Power behavior: ok');
+
+for(const [tournamentName,tournamentLevel,max] of [
+  ['全国中学校バスケットボール大会','national',180],
+  ['全国クラブバスケットボール選手権','national',180],
+  ['U15クラブバスケットボールゲームス','national',180],
+  ['近畿中学校総体','block',150],
+  ['近畿クラブ選手権','block',150],
+  ['近畿中学校春季大会','block',120]
+]){
+  const record={...nationalPlacement('優勝'),tournamentName,tournamentLevel};
+  assert.equal(upperTournamentBonus(record),max,tournamentName);
+  assert.ok(upperTournamentBonus({...record,placementLabel:'準優勝'})<max,tournamentName);
+}

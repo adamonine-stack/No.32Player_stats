@@ -4,7 +4,6 @@ import fs from 'node:fs';
 import {prefectureRankForPlacement,calculateTeamPower} from '../js/calculations/opponent-team-calculations.js';
 
 const app=fs.readFileSync(new URL('../js/app.js',import.meta.url),'utf8');
-const power=fs.readFileSync(new URL('../js/calculations/opponent-team-calculations.js',import.meta.url),'utf8');
 
 test('Kyoto historical import remains callable without a settings button',()=>{
   assert.match(app,/window\.openKyotoHistoryImportMenu=async/);
@@ -24,7 +23,6 @@ test('Kyoto imports preserve explicit similar-name decisions and qualifier separ
 });
 
 test('team power calculations ignore qualifier-only achievements',()=>{
-  assert.equal(prefectureRankForPlacement({season:'2026-27',tournamentName:'予選',placementLabel:'優勝',teamPowerEligible:false}),null);
-  assert.equal(calculateTeamPower([{season:'2026-27',tournamentName:'予選',placementLabel:'優勝',teamPowerEligible:false}],{season:'2026-27'}).power,0);
-  assert.match(power,/item\?\.teamPowerEligible!==false&&isValidTournamentAchievement\(item\)/);
+  assert.equal(prefectureRankForPlacement({season:'2026-27',tournamentName:'JWC県予選',placementLabel:'優勝',teamPowerEligible:false}),null);
+  assert.equal(calculateTeamPower([{season:'2026-27',tournamentName:'JWC県予選',placementLabel:'優勝',teamPowerEligible:false}],{season:'2026-27'}).power,0);
 });

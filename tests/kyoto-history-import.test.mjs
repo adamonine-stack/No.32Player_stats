@@ -54,8 +54,8 @@ test('Kyoto verified newcomer qualifiers are stored but excluded from power',()=
   };
   const power=calculateTeamPower([qualifier,final],{season:'2026-27'});
   assert.equal(power.previousRank,'A+');
-  assert.equal(power.historicalRecordCount,1);
-  assert.equal(power.power,651);
+  assert.equal(power.historicalRecordCount,0);
+  assert.equal(power.power,0);
 });
 
 test('Kyoto 2026 school soutai top eight is represented',()=>{

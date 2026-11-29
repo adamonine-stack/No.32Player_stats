@@ -2,9 +2,8 @@ export const OPPONENT_RANKS=["E","D","C","B","A","A+","S"];
 
 const SCORE={E:1,D:2,C:3,B:4,"B+":4,A:5,"A+":6,S:7};
 export const TEAM_POWER_BASE={E:100,D:200,C:300,B:400,A:500,"A+":600,S:700};
-export const NATIONAL_PREFECTURE_POWER_FLOOR_RANK="A+";
 const BLOCK_POWER_BONUS={champion:150,runnerUp:130,best4:100,best8:70,best16:55,best32:40,participation:40};
-const NATIONAL_POWER_BONUS={champion:200,runnerUp:200,best4:180,best8:160,best16:140,best32:120,participation:100};
+const NATIONAL_POWER_BONUS={champion:200,runnerUp:190,best4:180,best8:160,best16:140,best32:120,participation:100};
 const HISTORICAL_ACHIEVEMENT_POINTS={champion:100,runnerUp:85,best4:70,best8:55,best16:40,best32:25,participation:10};
 export const HISTORICAL_TEAM_POWER_WEIGHTS=[0.6,0.3,0.1];
 export const HISTORICAL_TEAM_POWER_MAX=100;
@@ -29,7 +28,9 @@ export function placementSeason(item={}){return item.season||seasonFromYear(item
 export function normalizeTournamentLevel(item={}){
   const explicit=String(item.tournamentLevel||item.competitionLevel||"").toLowerCase();
   if(["prefecture","block","national"].includes(explicit))return explicit;
-  const text=`${item.tournamentType||item.type||""} ${item.tournamentName||""}`;
+  const text=`${item.tournamentType||item.type||""} ${item.tournamentName||item.name||""}`;
+  if(/(?:都道府県|県|府|都|道)(?:大会)?\s*予選/u.test(text))return "prefecture";
+  if(/(?:県|府|都|道)[^（）()]*[（(]近畿[^（）()]*予選[）)]/u.test(text))return "prefecture";
   if(/全国/u.test(text))return "national";
   if(/近畿|関東|東海|北信越|東北|中国|四国|九州|北海道|ブロック/u.test(text))return "block";
   return "prefecture";
@@ -41,9 +42,9 @@ export function placementLabelToRank(label){
   const text=normalizedPlacementText(label);
   if(!text)return null;
   if(text==="優勝"||/(^|[^準])優勝/u.test(text))return "S";
-  if(/準優勝|2位|第2位/u.test(text))return "A+";
-  if(/ベスト4|3位|第3位|4位|第4位|準決勝敗退/u.test(text))return "A";
-  if(/ベスト8|5位|第5位|6位|第6位|7位|第7位|8位|第8位|準々決勝敗退/u.test(text))return "B";
+  if(/準優勝|(?<![0-9])2位/u.test(text))return "A+";
+  if(/ベスト4|(?<![0-9])3位|(?<![0-9])4位|準決勝敗退/u.test(text))return "A";
+  if(/ベスト8|(?<![0-9])5位|(?<![0-9])6位|(?<![0-9])7位|(?<![0-9])8位|準々決勝敗退/u.test(text))return "B";
   if(/ベスト16/u.test(text))return "C";
   if(/ベスト32/u.test(text))return "D";
   if(/ベスト64|県大会出場|都道府県大会出場|初戦敗退|1回戦敗退|2回戦敗退|予選敗退|リーグ敗退|(^|[^不])参加$|(^|[^不])出場$/u.test(text))return "E";
@@ -96,9 +97,9 @@ export function calculateOpponentTeamRank(placements=[],options={}){
 function placementStage(label=""){
   const text=normalizedPlacementText(label);
   if(/優勝/u.test(text)&&!/準優勝/u.test(text))return "champion";
-  if(/準優勝|2位|第2位/u.test(text))return "runnerUp";
-  if(/ベスト4|3位|第3位|4位|第4位|準決勝敗退/u.test(text))return "best4";
-  if(/ベスト8|5位|第5位|6位|第6位|7位|第7位|8位|第8位|準々決勝敗退/u.test(text))return "best8";
+  if(/準優勝|(?<![0-9])2位/u.test(text))return "runnerUp";
+  if(/ベスト4|(?<![0-9])3位|(?<![0-9])4位|準決勝敗退/u.test(text))return "best4";
+  if(/ベスト8|(?<![0-9])5位|(?<![0-9])6位|(?<![0-9])7位|(?<![0-9])8位|準々決勝敗退/u.test(text))return "best8";
   if(/ベスト16/u.test(text))return "best16";
   if(/ベスト32/u.test(text))return "best32";
   return "participation";
@@ -114,24 +115,54 @@ export function isValidTournamentAchievement(item={}){
   return /出場|参加|初戦敗退|1回戦敗退|2回戦敗退|予選敗退|リーグ敗退/u.test(label);
 }
 
+function teamPowerTournament(item={}){
+  if(!isValidTournamentAchievement(item)||item.teamPowerEligible===false||item.isOfficialGame===false||["exchange","exchange-tournament","exchange-match"].includes(item.officialMatchClassification))return null;
+  const name=normalizedPlacementText(item.tournamentName||item.name);
+  const type=normalizedPlacementText(item.tournamentType||item.type);
+  const identity=`${name}|${type}|${item.tournamentId||""}`;
+  if(/新人|交流|練習試合|市大会|地区大会|市予選|地区予選|市内大会/u.test(identity))return null;
+  const jwc=/Jr\.?ウ[ィイ]ンターカップ|ジュニアウ[ィイ]ンターカップ|JWC|jr-winter|全国U15バスケットボール選手権/iu.test(identity);
+  const club=/クラブ[^|]*選手権|クラブカップ|club-championship/iu.test(identity);
+  const cbg=/CBG|クラブ(?:バスケットボール)?ゲームス/iu.test(identity);
+  const soutai=/総体|中学(?:校)?(?:夏季)?(?:総合)?体育大会|全国中学校バスケットボール大会/u.test(identity);
+  const spring=/春季/u.test(identity);
+  const schoolChampionship=/中学(?:校|生)?[^|]*選手権/u.test(identity);
+  const level=normalizeTournamentLevel(item);
+  if(level==="prefecture"){
+    if(jwc)return {prefecturePercent:100};
+    if(club||cbg||(!spring&&soutai))return {prefecturePercent:90};
+    if(spring||schoolChampionship)return {prefecturePercent:item.teamPowerTournamentRank==="II"?90:85};
+  }
+  if(level==="national"){
+    if(jwc)return {upperMax:200};
+    if(club||cbg||soutai)return {upperMax:180};
+  }
+  if(level==="block"&&/近畿|kinki/iu.test(identity)){
+    return {upperMax:club||soutai&&!spring?150:120};
+  }
+  return null;
+}
+
 export function isValidHistoricalAchievement(item={}){
-  return item?.teamPowerEligible!==false&&isValidTournamentAchievement(item);
+  return teamPowerTournament(item)!==null;
 }
 
 export function upperTournamentBonus(item={}){
-  if(item?.teamPowerEligible===false||!isValidTournamentAchievement(item))return 0;
-  const explicit=Number(item.teamPowerBonus??item.upperTournamentBonus);
-  if(Number.isFinite(explicit)&&explicit>=0)return explicit;
-  const level=normalizeTournamentLevel(item),stage=placementStage(item.placementLabel||item.placement);
-  if(level==="block")return BLOCK_POWER_BONUS[stage]??BLOCK_POWER_BONUS.participation;
-  if(level==="national")return NATIONAL_POWER_BONUS[stage]??NATIONAL_POWER_BONUS.participation;
-  return 0;
+  const max=teamPowerTournament(item)?.upperMax;
+  if(!max)return 0;
+  const stage=placementStage(item.placementLabel||item.placement);
+  const national=normalizeTournamentLevel(item)==="national";
+  const baseline=national?NATIONAL_POWER_BONUS:BLOCK_POWER_BONUS;
+  return Math.round(max*baseline[stage]/baseline.champion);
 }
 
 export function historicalAchievementPoints(item={}){
-  if(!isValidHistoricalAchievement(item))return 0;
+  const tournament=teamPowerTournament(item);
+  if(!tournament)return 0;
   const stage=placementStage(item.placementLabel||item.placement);
-  return HISTORICAL_ACHIEVEMENT_POINTS[stage]??HISTORICAL_ACHIEVEMENT_POINTS.participation;
+  // Express the upper-tournament cap as a percentage of the 200-point maximum.
+  const percent=tournament.prefecturePercent??tournament.upperMax/2;
+  return HISTORICAL_ACHIEVEMENT_POINTS[stage]*percent/100;
 }
 
 export function calculateHistoricalTeamBonus(placements=[],options={}){
@@ -150,19 +181,24 @@ export function calculateHistoricalTeamBonus(placements=[],options={}){
   return {bonus,rawBonus,maxBonus:HISTORICAL_TEAM_POWER_MAX,details,calculationMethod:"season-average-weighted-60-30-10"};
 }
 
-export function inferredPrefecturePowerRankFromNational(placements=[],season=""){
-  if(!season)return null;
-  const hasNationalResult=placements.some(item=>placementSeason(item)===season&&item?.teamPowerEligible!==false&&isValidTournamentAchievement(item)&&normalizeTournamentLevel(item)==="national");
-  return hasNationalResult?NATIONAL_PREFECTURE_POWER_FLOOR_RANK:null;
-}
-
 export function calculateTeamPower(placements=[],options={}){
-  const season=options.currentSeason||options.season||currentSeasonLabel(),previousSeason=previousSeasonLabel(season),seasonItems=placements.filter(item=>placementSeason(item)===season);
-  const validPlacements=placements.filter(item=>item?.teamPowerEligible!==false&&isValidTournamentAchievement(item)),seasonRanks=calculateSeasonRanks(validPlacements),currentRank=seasonRanks[season]?.rank||null,previousRank=seasonRanks[previousSeason]?.rank||null;
-  const inferredCurrentNationalRank=currentRank?null:inferredPrefecturePowerRankFromNational(validPlacements,season),inferredPreviousNationalRank=previousRank?null:inferredPrefecturePowerRankFromNational(validPlacements,previousSeason);
-  const currentPowerRank=currentRank||inferredCurrentNationalRank||null,previousPowerRank=previousRank||inferredPreviousNationalRank||null,prefecturePowerRank=currentPowerRank||previousPowerRank||null,rank=currentRank||previousRank||null;
-  const prefecturePowerSource=currentRank?"current":inferredCurrentNationalRank?"national-inferred-current":previousRank?"previous":inferredPreviousNationalRank?"national-inferred-previous":null,prefecturePowerSeason=currentPowerRank?season:previousPowerRank?previousSeason:null,history=calculateHistoricalTeamBonus(placements,{currentSeason:season});
-  const basePower=prefecturePowerRank?(TEAM_POWER_BASE[prefecturePowerRank]||0):0;
+  const season=options.currentSeason||options.season||currentSeasonLabel();
+  const validPlacements=placements.filter(isValidHistoricalAchievement);
+  const seasonItems=validPlacements.filter(item=>placementSeason(item)===season);
+  const {rank,currentSeason,previousSeason,seasonRanks}=calculateSeasonalTeamRank(placements,{currentSeason:season});
+  const currentRank=seasonRanks[currentSeason]?.rank||null,previousRank=seasonRanks[previousSeason]?.rank||null;
+  let basePower=0,prefecturePowerRank=null;
+  for(const item of seasonItems){
+    const percent=teamPowerTournament(item).prefecturePercent;
+    if(!percent)continue;
+    const candidateRank=prefectureRankForPlacement(item)||"E";
+    const points=TEAM_POWER_BASE[candidateRank]*percent/100;
+    if(points>basePower){
+      basePower=points;
+      prefecturePowerRank=candidateRank;
+    }
+  }
+  const history=calculateHistoricalTeamBonus(validPlacements,{currentSeason:season});
   let blockBonus=0,nationalBonus=0;
   for(const item of seasonItems){
     const level=normalizeTournamentLevel(item),bonus=Math.min(200,Math.max(0,upperTournamentBonus(item)));
@@ -173,9 +209,7 @@ export function calculateTeamPower(placements=[],options={}){
   const historicalRecordCount=history.details.reduce((sum,item)=>sum+Number(item.recordCount||0),0),hasHistoricalResults=historicalRecordCount>0,validTournamentRecordCount=validPlacements.length,hasTournamentResults=validTournamentRecordCount>0;
   const total=Math.round((basePower+history.bonus+upperTournamentPower)*10)/10;
   const power=hasTournamentResults?Math.min(TEAM_POWER_MAX,Math.max(0,total)):0;
-  const isPrefecturePowerInferredFromNational=prefecturePowerSource==="national-inferred-current"||prefecturePowerSource==="national-inferred-previous";
-  const isPrefecturePowerProvisional=prefecturePowerSource==="previous"||prefecturePowerSource==="national-inferred-previous";
-  return {rank,currentRank,previousRank,prefecturePowerRank,inferredCurrentNationalRank,inferredPreviousNationalRank,prefecturePowerSource,prefecturePowerSeason,isPrefecturePowerProvisional,isPrefecturePowerInferredFromNational,basePower,prefecturePower:basePower,prefectureStrengthBonus:0,prefectureStrengthIndex:null,blockBonus,nationalBonus,upperTournamentPower,historicalAchievementBonus:history.bonus,historicalAchievementRawBonus:history.rawBonus,historicalAchievementDetails:history.details,historicalRecordCount,hasHistoricalResults,validTournamentRecordCount,hasTournamentResults,power,maxPower:TEAM_POWER_MAX,calculationMethod:"current-prefecture-or-national-a-plus-floor-then-previous-fallback-700-plus-history-100-plus-upper-200-zero-without-any-results"};
+  return {rank,currentRank,previousRank,prefecturePowerRank,prefecturePowerSource:prefecturePowerRank?"current":null,prefecturePowerSeason:prefecturePowerRank?season:null,basePower,prefecturePower:basePower,prefectureStrengthBonus:0,prefectureStrengthIndex:null,blockBonus,nationalBonus,upperTournamentPower,historicalAchievementBonus:history.bonus,historicalAchievementRawBonus:history.rawBonus,historicalAchievementDetails:history.details,historicalRecordCount,hasHistoricalResults,validTournamentRecordCount,hasTournamentResults,power,maxPower:TEAM_POWER_MAX,calculationMethod:"tiered-current-prefecture-700-upper-200-history-100-v1"};
 }
 
 export function calculatePrefectureStrengthBonuses(teams=[],options={}){

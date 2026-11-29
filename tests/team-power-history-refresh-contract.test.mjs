@@ -10,11 +10,12 @@ assert.doesNotMatch(app, /if\(u\)await ensureHistoricalTeamPowerRefresh\(\)/);
 assert.match(app, /function scheduleOpponentTeamsRender\(\)/);
 assert.match(app, /function opponentHistoricalPowerBonus\(team=\{\}\)/);
 assert.match(app, /function validOpponentPlacements\(team=\{\}\)\{return opponentPlacements\(team\)\.filter\(isValidTournamentAchievement\)\}/);
-assert.match(app, /大会記録：\$\{validOpponentPlacements\(team\)\.length\}件/);
-assert.match(app, /seasonLabel=seasonRanks\[season\]\?\.rank\|\|\(seasonRecords\.length\?'参加':'未設定'\)/);
-assert.match(app, /function opponentPrefecturePowerLabel\(team=\{\}\)/);
-assert.match(app, /県大会評価（前年実績・暫定）/);
-assert.match(app, /県大会評価（全国大会出場から補完）/);
+assert.match(app, /大会記録：\$\{visibleOpponentPlacements\(team\)\.length\}件/);
+assert.match(app, /function opponentPrefecturePowerLabel\(\)\{return '本年度県大会'\}/);
 assert.match(app, /<span>過去実績平均<\/span><b>\$\{opponentHistoricalPowerBonus\(team\)\} \/ 100<\/b>/);
+
+assert.match(app,/then\(\(\)=>refreshTieredTeamPower\(\)\)/);
+assert.match(index,/app\.js\?v=20261130-tiered-team-power-v1/);
+assert.match(sw,/opponent-team-calculations\.js\?v=20261130-tiered-team-power-v1/);
 
 console.log('Team Power validated history UI contract: ok');
