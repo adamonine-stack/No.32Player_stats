@@ -1,3 +1,4 @@
+import { reviewedJwcIdentity } from '../data/2026-jwc-reviewed-identities.js';
 import { db, collection, doc, getDocs, setDoc, serverTimestamp } from './firebase.js';
 import { calculateSeasonalTeamRank, isValidTournamentAchievement } from '../calculations/opponent-team-calculations.js';
 import { normalizeTeamNameForMatching } from '../calculations/team-name-matching.js';
@@ -64,7 +65,20 @@ function candidates(row,event,teams){
 function choose(row,event,teams,selection=''){
   if(selection==='__NEW__')return {team:null,ambiguous:false};
   if(selection){const team=teams.find(team=>team.id===selection);if(!team||!eligible(team,row,event))throw Error('選択した既存チームが無効です: '+row.teamName);return {team,ambiguous:false}}
+  const reviewed=reviewedJwcIdentity(event.tournament.id,row.teamName);
+  if(reviewed?.id){
+    const team=teams.find(item=>item.id===reviewed.id);
+    if(!team || team.teamName!==reviewed.name || team.prefecture!==teamPref(row,event) || !eligible(team,row,event)){
+      return {team:null,ambiguous:true};
+    }
+    return {team,ambiguous:false,teamType:reviewed.teamType};
+  }
   const found=candidates(row,event,teams);
+  if(reviewed?.distinct){
+    // The nearby school names in the roster are confirmed separate entries.
+    const matches=found.exact.filter(team=>normalizeTeamNameForMatching(team.teamName)===normalizeTeamNameForMatching(row.teamName));
+    return matches.length<=1?{team:matches[0]||null,ambiguous:false}:{team:null,ambiguous:true};
+  }
   if(found.exact.length===1)return {team:found.exact[0],ambiguous:false};
   if(found.exact.length||found.similar.length)return {team:null,ambiguous:true};
   return {team:null,ambiguous:false};
@@ -78,11 +92,11 @@ export async function planKinki2026Results(events=KINKI_2026_EVENTS){
     let changed=0,already=0;
     for(let index=0;index<event.teams.length;index++){
       const imported=event.teams[index],found=candidates(imported,event,teams);
-      const selected=found.exact.length===1?found.exact[0]:null;
+      const selection=choose(imported,event,teams),selected=selection.team;
       const duplicate=selected&&findExistingHistoricalPlacement(selected.tournamentPlacements||[],registeredTournament||event.tournament);
       const record={key:event.tournament.id+':'+index,eventId:event.tournament.id,index,teamName:imported.teamName,placementLabel:imported.placementLabel,selectedId:selected?.id||'',duplicate:Boolean(duplicate),candidates:[...found.exact,...found.similar.map(item=>item.team)].map(team=>({id:team.id,teamName:team.teamName,prefecture:team.prefecture||''}))};
-      rows.push(record);if(!duplicate || duplicate.placementLabel!==imported.placementLabel || duplicate.resultConfirmed!==true || duplicate.bracketSeed!==imported.bracketSeed)changed++;else already++;
-      if(!selected&&(record.candidates.length>0||found.exact.length>1))reviews.push(record);
+      rows.push(record);if(!duplicate || duplicate.placementLabel!==imported.placementLabel || duplicate.resultConfirmed!==true || (duplicate.bracketSeed??null)!==(imported.bracketSeed??null)||(selection.teamType&&selection.teamType!==selected.teamType))changed++;else already++;
+      if(selection.ambiguous)reviews.push(record);
     }
     eventSummary.push({id:event.tournament.id,name:event.tournament.shortName||event.tournament.name,total:event.teams.length,changed,already,registered:Boolean(registeredTournament)});
   }
@@ -102,7 +116,7 @@ export async function applyKinki2026Results(plan,decisions={},progress=()=>{},ev
       await setDoc(doc(db,'tournaments',id),{...tournament,seasonId:'season_2026_27',isOfficialGame:true,officialMatchClassification:'official',updatedAt:serverTimestamp(),createdAt:serverTimestamp()});
       registered.push({...tournament,id,isOfficialGame:true});stats.tournaments++;
     }else if(['2026-kyoto-jwc-qualifier-men','2026-osaka-jwc-qualifier-men','2026-nara-jwc-qualifier-men','2026-shiga-jwc-qualifier-men'].includes(tournament.id)&&existingTournament.resultScope!==tournament.resultScope){
-      const resultPatch={resultScope:tournament.resultScope,placementMethod:tournament.placementMethod,resultConfirmed:true,resultStatus:'completed',source:tournament.source,isOfficialGame:true,officialMatchClassification:'official',updatedAt:serverTimestamp()};
+      const resultPatch={resultScope:tournament.resultScope,placementMethod:tournament.placementMethod??null,resultConfirmed:true,resultStatus:'completed',source:tournament.source,isOfficialGame:true,officialMatchClassification:'official',updatedAt:serverTimestamp()};
       await setDoc(doc(db,'tournaments',id),resultPatch,{merge:true});
       Object.assign(existingTournament,resultPatch);
     }else if(existingTournament.isOfficialGame!==true){
@@ -142,7 +156,7 @@ export async function applyKinki2026Results(plan,decisions={},progress=()=>{},ev
       if(old && !finalVerified && isValidTournamentAchievement(old) && old.placementConfirmed!==false){
         stats.unchanged++;done++;progress(done,total);continue;
       }
-      if(old&&old.placementLabel===placement.placementLabel&&old.tournamentId===id&&old.resultConfirmed===finalVerified&&old.bracketSeed===placement.bracketSeed&&old.placementConfirmed===finalVerified&&old.teamPowerEligible===placement.teamPowerEligible&&old.isOfficialGame===true&&String(old.placementRank||old.rankValue||'')===String(rank||'')){stats.unchanged++;done++;progress(done,total);continue}
+      if(old&&(!selection.teamType||selected.teamType===selection.teamType)&&old.placementLabel===placement.placementLabel&&old.tournamentId===id&&old.resultConfirmed===finalVerified&&old.bracketSeed===placement.bracketSeed&&old.placementConfirmed===finalVerified&&old.teamPowerEligible===placement.teamPowerEligible&&old.isOfficialGame===true&&String(old.placementRank||old.rankValue||'')===String(rank||'')){stats.unchanged++;done++;progress(done,total);continue}
       const placements=old?current.map(p=>p===old?{...p,...placement}:p):[...current,placement];
       const ranks=calculateSeasonalTeamRank(placements,{currentSeason:'2026-27'});
       const teamName=selected?.teamName||row.teamName;
@@ -150,7 +164,7 @@ export async function applyKinki2026Results(plan,decisions={},progress=()=>{},ev
         teamName,normalizedTeamName:normalizeTeamNameForMatching(teamName),
         prefecture:teamPref(row,event),region:teamPref(row,event),gender:'男子',
         category:selected?.category||(row.ageGroup==='U14'?'U14男子':'U15男子'),ageGroup:selected?.ageGroup||row.ageGroup||'U15',
-        teamType:selected?.teamType||row.teamType||'クラブチーム',
+        teamType:selection.teamType||selected?.teamType||row.teamType||'クラブチーム',
         aliases:[...new Set([...(selected?.aliases||[]),row.teamName,...(row.aliases||[])])],
         tournamentPlacements:placements,seasonRanks:ranks.seasonRanks,
         overallRank:ranks.overallRank,overallRankScore:ranks.overallScore,

@@ -7,6 +7,9 @@ import { TEAMS_2026_KYOTO_JHS_SOUTAI_MEN } from '../js/data/2025-2026-kyoto-hist
 import { TEAMS_2026_OSAKA_U15_MEN } from '../js/data/2026-osaka-u15-men.js';
 import { TEAMS_2026_NARA_U15_MEN, MATCHES_2026_NARA_U15_MEN } from '../js/data/2026-nara-u15-men.js';
 
+import { HYOGO_2026_JWC_FINAL_ROWS, OSAKA_2026_JWC_FINAL_ROWS } from '../js/data/2026-kinki-jwc-all-teams-men.js';
+import { reviewedJwcIdentity } from '../js/data/2026-jwc-reviewed-identities.js';
+
 const normalized=s=>String(s).normalize('NFKC').replace(/[\s　.\-・]/g,'').toLocaleLowerCase('ja');
 const jwcEvents=VERIFIED_2026_KINKI_RESULT_EVENTS.filter(e=>e.tournament.id.includes('jwc-qualifier'));
 const combined=e=>[...e.teams,...(JWC_2026_ALL_TEAM_SUPPLEMENTS[e.tournament.id]??[])];
@@ -61,4 +64,19 @@ test('Nara summer club quarterfinal losers are never labeled round-of-16',()=>{
     assert.ok(team);
     assert.equal(team.placementLabel,'ベスト8',g.loser);
   }
+});
+
+test('reviewed JWC identities preserve distinct schools and the Osaka youth and club entries',()=>{
+  const hyogoId='2026-hyogo-jwc-qualifier-men';
+  const osakaId='2026-osaka-jwc-qualifier-men';
+  const hyogo=HYOGO_2026_JWC_FINAL_ROWS.map(row=>reviewedJwcIdentity(hyogoId,row.teamName)).filter(Boolean);
+  const osaka=OSAKA_2026_JWC_FINAL_ROWS.map(row=>reviewedJwcIdentity(osakaId,row.teamName)).filter(Boolean);
+  assert.equal(hyogo.filter(row=>row.teamType==='中学校').length,5);
+  assert.equal(new Set(hyogo.map(row=>row.id)).size,6);
+  assert.equal(osaka.filter(row=>row.distinct).length,13);
+  const youth=reviewedJwcIdentity(osakaId,'大阪エヴェッサU15');
+  const club=reviewedJwcIdentity(osakaId,'大阪エヴェッサU-15（クラブ）');
+  assert.notEqual(youth.id,club.id);
+  assert.equal(OSAKA_2026_JWC_FINAL_ROWS.find(row=>row.teamName==='大阪エヴェッサU15').placementLabel,'ベスト16');
+  assert.equal(OSAKA_2026_JWC_FINAL_ROWS.find(row=>row.teamName==='大阪エヴェッサU-15（クラブ）').placementLabel,'地区予選敗退');
 });

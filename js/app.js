@@ -66,9 +66,9 @@ import { findImportedTeamMatch, findExistingTournamentTeam, normalizeTeamNameFor
 import { registeredTournamentNames, officialGameSelection, gameTypeFields, exchangeMatchTournamentBackfill, exchangeMatchTournamentCleanup, tournamentNameForGame, selectedTournamentName } from "./calculations/game-registration-calculations.js?v=20261123-exchange-name-cleanup-v1";
 import { buildStandaloneTournament, findDuplicateStandaloneTournament } from "./calculations/tournament-registration-calculations.js?v=20261117-v1";
 import { tournamentSeasonId, commitTournamentEdit } from "./calculations/tournament-edit-calculations.js?v=20261118-v1";
-import { KINKI_2026_EVENTS, planKinki2026Results, applyKinki2026Results } from './core/verified-kinki-import.js?v=20261126-shiga-final-v1';
+import { KINKI_2026_EVENTS, planKinki2026Results, applyKinki2026Results } from './core/verified-kinki-import.js?v=20261130-jwc-review-v1';
 const quickInputStyles=document.createElement('link');quickInputStyles.rel='stylesheet';quickInputStyles.href='./styles/quick-input.css?v=20260908-quarter-session-v1';document.head.appendChild(quickInputStyles);
-if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261130-team-type-v1').catch(error=>console.warn('Service worker registration failed',error));
+if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261130-jwc-review-v1').catch(error=>console.warn('Service worker registration failed',error));
 installOfflineSyncListeners();
 const nav=[['home','ホーム'],['players','選手'],['opponentTeams','対戦チーム'],['games','試合'],['stats','分析'],['team','チーム'],['settings','設定']];
 const navIcons={home:'home',players:'person',opponentTeams:'shield',games:'edit_note',stats:'bar_chart',team:'groups',settings:'settings'};
@@ -560,7 +560,7 @@ async function consolidate2025OsakaOpponentTeams(){
   }catch(error){console.error('OSAKA_TEAM_CONSOLIDATION_FAILED',error);modal(`<h2>大阪府チーム統合に失敗しました</h2><p>${escapeHtml(error?.message||String(error))}</p><p class="sub">完了済みの組は再実行時にスキップされます。</p><button class="btn" id="closeModal">閉じる</button>`);$('#closeModal').onclick=closeModal}
 }
 
-const HYOGO_2026_JWC_FINAL_VERSION='20261126-hyogo-jwc-final-v2';
+const HYOGO_2026_JWC_FINAL_VERSION='20261130-hyogo-jwc-final-v3';
 const hyogo2026JwcEvents=()=>KINKI_2026_EVENTS.filter(event=>event.tournament.id==='2026-hyogo-jwc-qualifier-men');
 let hyogoJwcImportRunning=false;
 async function ensureHyogo2026JwcFinalImport(){
@@ -573,7 +573,7 @@ async function ensureHyogo2026JwcFinalImport(){
     const stats=await applyKinki2026Results(plan,{},()=>{},events,{skipAmbiguous:true});
     const power=await recalculatePersistedTeamRankAndPower('2026-27',['兵庫県']);
     await setDoc(ref,{hyogo2026JwcFinalVersion:stats.skipped.length?'pending-review':HYOGO_2026_JWC_FINAL_VERSION,hyogo2026JwcFinalReport:{...stats,powerUpdated:power.updated,powerProcessed:power.processed},hyogo2026JwcFinalAt:serverTimestamp()},{merge:true});
-    toast(stats.skipped.length?`兵庫JWC：${77-stats.skipped.length}/77枠反映。残り${stats.skipped.length}件は設定から照合してください`:'兵庫JWC 77枠の成績・Team Power反映完了');
+    if(stats.skipped.length)console.warn(`兵庫JWC：${77-stats.skipped.length}/77枠反映。残り${stats.skipped.length}件は設定から照合してください`);
   }finally{hyogoJwcImportRunning=false}
 }
 const WAKAYAMA_2026_JWC_FINAL_VERSION='20261126-wakayama-jwc-final-v1';
@@ -589,7 +589,7 @@ async function ensureWakayama2026JwcFinalImport(){
     const stats=await applyKinki2026Results(plan,{},()=>{},events,{skipAmbiguous:true});
     const power=await recalculatePersistedTeamRankAndPower('2026-27',['和歌山県']);
     await setDoc(ref,{wakayama2026JwcFinalVersion:stats.skipped.length?'pending-review':WAKAYAMA_2026_JWC_FINAL_VERSION,wakayama2026JwcFinalReport:{...stats,powerUpdated:power.updated,powerProcessed:power.processed},wakayama2026JwcFinalAt:serverTimestamp()},{merge:true});
-    toast(stats.skipped.length?`和歌山JWC：${17-stats.skipped.length}/17チーム反映。残り${stats.skipped.length}件は設定から照合してください`:'和歌山JWC 17チームの成績・Team Power反映完了');
+    if(stats.skipped.length)console.warn(`和歌山JWC：${17-stats.skipped.length}/17チーム反映。残り${stats.skipped.length}件は設定から照合してください`);
   }finally{wakayamaJwcImportRunning=false}
 }
 const KYOTO_2026_JWC_FINAL_VERSION='20261126-kyoto-jwc-final-v2';
@@ -605,10 +605,10 @@ async function ensureKyoto2026JwcFinalImport(){
     const stats=await applyKinki2026Results(plan,{},()=>{},events,{skipAmbiguous:true});
     const power=await recalculatePersistedTeamRankAndPower('2026-27',['京都府']);
     await setDoc(ref,{kyoto2026JwcFinalVersion:stats.skipped.length?'pending-review':KYOTO_2026_JWC_FINAL_VERSION,kyoto2026JwcFinalReport:{...stats,powerUpdated:power.updated,powerProcessed:power.processed},kyoto2026JwcFinalAt:serverTimestamp()},{merge:true});
-    toast(stats.skipped.length?`京都JWC：${39-stats.skipped.length}/39チーム反映。残り${stats.skipped.length}件は設定から照合してください`:'京都JWC 全39チームの成績・Team Power反映完了');
+    if(stats.skipped.length)console.warn(`京都JWC：${39-stats.skipped.length}/39チーム反映。残り${stats.skipped.length}件は設定から照合してください`);
   }finally{kyotoJwcImportRunning=false}
 }
-const OSAKA_2026_JWC_FINAL_VERSION='20261126-osaka-jwc-final-v1';
+const OSAKA_2026_JWC_FINAL_VERSION='20261130-osaka-jwc-final-v2';
 const osaka2026JwcEvents=()=>KINKI_2026_EVENTS.filter(event=>event.tournament.id==='2026-osaka-jwc-qualifier-men');
 let osakaJwcImportRunning=false;
 async function ensureOsaka2026JwcFinalImport(){
@@ -621,7 +621,7 @@ async function ensureOsaka2026JwcFinalImport(){
     const stats=await applyKinki2026Results(plan,{},()=>{},events,{skipAmbiguous:true});
     const power=await recalculatePersistedTeamRankAndPower('2026-27',['大阪府']);
     await setDoc(ref,{osaka2026JwcFinalVersion:stats.skipped.length?'pending-review':OSAKA_2026_JWC_FINAL_VERSION,osaka2026JwcFinalReport:{...stats,powerUpdated:power.updated,powerProcessed:power.processed},osaka2026JwcFinalAt:serverTimestamp()},{merge:true});
-    toast(stats.skipped.length?`大阪JWC：${162-stats.skipped.length}/162チーム反映。残り${stats.skipped.length}件は設定から照合してください`:'大阪JWC 全162チームの成績・Team Power反映完了');
+    if(stats.skipped.length)console.warn(`大阪JWC：${162-stats.skipped.length}/162チーム反映。残り${stats.skipped.length}件は設定から照合してください`);
   }finally{osakaJwcImportRunning=false}
 }
 const NARA_2026_JWC_FINAL_VERSION='20261126-nara-jwc-final-v1';
@@ -637,7 +637,7 @@ async function ensureNara2026JwcFinalImport(){
     const stats=await applyKinki2026Results(plan,{},()=>{},events,{skipAmbiguous:true});
     const power=await recalculatePersistedTeamRankAndPower('2026-27',['奈良県']);
     await setDoc(ref,{nara2026JwcFinalVersion:stats.skipped.length?'pending-review':NARA_2026_JWC_FINAL_VERSION,nara2026JwcFinalReport:{...stats,powerUpdated:power.updated,powerProcessed:power.processed},nara2026JwcFinalAt:serverTimestamp()},{merge:true});
-    toast(stats.skipped.length?`奈良JWC：${8-stats.skipped.length}/8チーム反映。残り${stats.skipped.length}件は設定から照合してください`:'奈良JWC 全8チームの成績・Team Power反映完了');
+    if(stats.skipped.length)console.warn(`奈良JWC：${8-stats.skipped.length}/8チーム反映。残り${stats.skipped.length}件は設定から照合してください`);
   }finally{naraJwcImportRunning=false}
 }
 const SHIGA_2026_JWC_FINAL_VERSION='20261126-shiga-jwc-final-v1';
@@ -653,7 +653,7 @@ async function ensureShiga2026JwcFinalImport(){
     const stats=await applyKinki2026Results(plan,{},()=>{},events,{skipAmbiguous:true});
     const power=await recalculatePersistedTeamRankAndPower('2026-27',['滋賀県']);
     await setDoc(ref,{shiga2026JwcFinalVersion:stats.skipped.length?'pending-review':SHIGA_2026_JWC_FINAL_VERSION,shiga2026JwcFinalReport:{...stats,powerUpdated:power.updated,powerProcessed:power.processed},shiga2026JwcFinalAt:serverTimestamp()},{merge:true});
-    toast(stats.skipped.length?`滋賀JWC：${13-stats.skipped.length}/13チーム反映。残り${stats.skipped.length}件は設定から照合してください`:'滋賀JWC 全13チームの成績・Team Power反映完了');
+    if(stats.skipped.length)console.warn(`滋賀JWC：${13-stats.skipped.length}/13チーム反映。残り${stats.skipped.length}件は設定から照合してください`);
   }finally{shigaJwcImportRunning=false}
 }
 window.openKinki2026ImportMenu=async(scope='all')=>{
@@ -2021,7 +2021,7 @@ function teamPowerPatch(season,power){
 function teamCalculationPatch(team,season,rank,power,placements){
   return {tournamentPlacements:placements,seasonRanks:rank.seasonRanks,overallRank:rank.overallRank,overallRankScore:rank.overallScore,overallRankStatus:rank.overallRankStatus,calculatedRank:rank.rank,calculatedRankScore:rank.score,rankCalculationMethod:'highest-prefecture-placement',...teamPowerPatch(season,power)};
 }
-function teamCalculationChanged(team,patch){return Object.keys(patch).some(key=>JSON.stringify(team?.[key]??null)!==JSON.stringify(patch[key]??null))}
+function teamCalculationChanged(team,patch){return Object.keys(patch).some(key=>comparableOpponentMergeRecord(team?.[key]??null)!==comparableOpponentMergeRecord(patch[key]??null))}
 async function recalculateTeamRankAndPower(teams,season='2026-27'){
   const normalizedTeams=teams.map(team=>({...team,tournamentPlacements:normalizeTournamentPlacementRanks(opponentPlacements(team))}));const originalTeams=new Map(teams.map(team=>[team.id,team]));
   const strengths=calculatePrefectureStrengthBonuses(normalizedTeams,{season});let updated=0;const updatedTeams=[];
