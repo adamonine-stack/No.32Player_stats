@@ -20,7 +20,7 @@ test('public game summary preserves game-list registration state',()=>{
  assert.equal(summary.hasShotPoints,true);
  assert.equal(summary.participationRegisteredQuarters,1);
  assert.equal(summary.participationTotalQuarters,4);
- assert.equal(summary.schemaVersion,4);
+ assert.equal(summary.schemaVersion,5);
 });
 
 test('participation summary counts only quarters with five starters',()=>{
@@ -39,4 +39,16 @@ test('foul coverage is preserved and legacy summaries fall back to source data',
  const summary=buildPublicGameSummary(game,[{gameId:'g1',quarters:{q1:{pf:0,fouled:0},q2:{pf:1,fouled:0}}}]);
  assert.equal(summary.foulRegisteredQuarters,2);
  assert.equal(hasCompletePublicGameSummaryCoverage([game],[{...summary,schemaVersion:1}]),false);
+});
+
+
+test('whole-game registration is counted in the list just as in team analysis', () => {
+ const whole={id:'whole',quarters:2,statsRegistrationType:'game'};
+ const data=[{id:'whole_p1',gameId:'whole',playerId:'p1',twoPa:3,twoPm:2}];
+ assert.equal(buildPublicGameSummary(whole,data).registeredQuarters,2);
+ assert.equal(buildPublicGameSummary(whole,[]).registeredQuarters,0);
+ assert.equal(buildPublicGameSummary(whole,[{...data[0],gameId:'other'}]).registeredQuarters,0);
+ assert.equal(buildPublicGameSummary(whole,[{...data[0],twoPa:0,twoPm:0}]).registeredQuarters,2);
+ assert.equal(buildPublicGameSummary({...whole,statsRegistrationType:'quarter'},data).registeredQuarters,0);
+ assert.equal(hasCompletePublicGameSummaryCoverage([whole],[{...buildPublicGameSummary(whole,data),schemaVersion:4}]),false);
 });

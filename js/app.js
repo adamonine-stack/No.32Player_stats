@@ -19,8 +19,8 @@ import { auditR32Data } from './diagnostics/data-integrity.js?v=20260901-scoped-
 import { AUDIT_CONSISTENCY_MIGRATION_VERSION, normalizeTournamentPlacementRanks, planSafeStatQuarterCleanup } from './diagnostics/audit-consistency-migration.js?v=20260917-audit-consistency-v1';
 import { PLAYER_SEASON_SUMMARY_SCHEMA_VERSION, buildPlayerSeasonSummary, comparePlayerSeasonSummary, playerSeasonSummaryId } from './calculations/player-season-summary.js?v=20260901-home-summary-v1';
 import { planHomeSummaryRefresh } from './calculations/home-summary-invalidation.js?v=20260916-firestore-load-v1';
-import { buildPublicGameSummary, hasCompletePublicGameSummaryCoverage } from './calculations/public-game-summary.js?v=20261025-action-status-v3';
-import { gameListRegistrationStatus, foulRegistrationQuarterCount, gameListActionStatus } from './calculations/game-list-status-calculations.js?v=20261025-action-status-v3';
+import { PUBLIC_GAME_SUMMARY_SCHEMA_VERSION, buildPublicGameSummary, hasCompletePublicGameSummaryCoverage } from './calculations/public-game-summary.js?v=20261213-game-list-stats-v1';
+import { gameListRegistrationStatus, foulRegistrationQuarterCount, gameListActionStatus } from './calculations/game-list-status-calculations.js?v=20261213-game-list-stats-v1';
 import { state } from "./core/state.js?v=20260915-settings-stable-v1";
 import { resetNavigationViewState } from './ui/navigation-reset.js?v=20261123-navigation-reset-v1';
 import { setGameSortDirection, setLastPlayerId, setSelectedSeasonId } from "./core/storage.js";
@@ -68,7 +68,7 @@ import { buildStandaloneTournament, findDuplicateStandaloneTournament } from "./
 import { tournamentSeasonId, commitTournamentEdit } from "./calculations/tournament-edit-calculations.js?v=20261118-v1";
 import { KINKI_2026_EVENTS, planKinki2026Results, applyKinki2026Results } from './core/verified-kinki-import.js?v=20261130-jwc-review-v1';
 const quickInputStyles=document.createElement('link');quickInputStyles.rel='stylesheet';quickInputStyles.href='./styles/quick-input.css?v=20260908-quarter-session-v1';document.head.appendChild(quickInputStyles);
-if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261130-jwc-review-v1').catch(error=>console.warn('Service worker registration failed',error));
+if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261213-game-list-stats-v1').catch(error=>console.warn('Service worker registration failed',error));
 installOfflineSyncListeners();
 const nav=[['home','ホーム'],['players','選手'],['opponentTeams','対戦チーム'],['games','試合'],['stats','分析'],['team','チーム'],['settings','設定']];
 const navIcons={home:'home',players:'person',opponentTeams:'shield',games:'edit_note',stats:'bar_chart',team:'groups',settings:'settings'};
@@ -245,7 +245,7 @@ function gameListParticipationStatus(game){
   for(let quarter=1;quarter<=total;quarter++){const participation=game.quarterParticipation?.[`q${quarter}`];if(new Set((participation?.starters||[]).filter(Boolean)).size===5)registered++}
   return {registered,total};
 }
-function publicGameSummaryForList(game){const summary=(state.publicGameSummaries||[]).find(item=>(item.gameId||item.id)===game.id);return summary&&Number(summary.schemaVersion)>=4?summary:null}
+function publicGameSummaryForList(game){const summary=(state.publicGameSummaries||[]).find(item=>(item.gameId||item.id)===game.id);return summary&&Number(summary.schemaVersion)>=PUBLIC_GAME_SUMMARY_SCHEMA_VERSION?summary:null}
 function gameListRegistrationHtml(game){
   const summary=publicGameSummaryForList(game);
   const status=summary?{registeredQuarters:Number(summary.registeredQuarters)||0,totalQuarters:Number(summary.totalQuarters)||0,hasShotPoints:Boolean(summary.hasShotPoints)}:gameListRegistrationStatus(game,state.stats);

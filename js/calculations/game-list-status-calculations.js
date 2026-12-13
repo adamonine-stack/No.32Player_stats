@@ -1,5 +1,5 @@
 import { buildGameHistory } from './game-event-calculations.js?v=20260908-quarter-session-v2';
-import { getGameStatsRegistrationType, num, registeredQuarterNumbers } from './stats-calculations.js';
+import { getGameStatsRegistrationType, num, registeredQuarterNumbers, statHasRegisteredData } from './stats-calculations.js';
 import { hasShotPointData } from './game-calculations.js';
 
 export function gameListRegistrationStatus(game = {}, stats = []) {
@@ -13,6 +13,9 @@ export function gameListRegistrationStatus(game = {}, stats = []) {
       if (q >= 1 && (!totalQuarters || q <= totalQuarters)) registered.add(q);
     }));
     registeredQuarters = registered.size;
+  } else if (gameStats.some(stat => statHasRegisteredData(stat, game))) {
+    // Whole-game totals cover the game, not individual quarter breakdowns.
+    registeredQuarters = totalQuarters;
   }
 
   return {

@@ -1,5 +1,7 @@
 import { state } from '../core/state.js?v=20260915-settings-stable-v1';
-import { gameListRegistrationStatus, foulRegistrationQuarterCount, gameListActionStatus } from '../calculations/game-list-status-calculations.js?v=20261025-action-status-v3';
+import { gameListRegistrationStatus, foulRegistrationQuarterCount, gameListActionStatus } from '../calculations/game-list-status-calculations.js?v=20261213-game-list-stats-v1';
+
+import { PUBLIC_GAME_SUMMARY_SCHEMA_VERSION } from '../calculations/public-game-summary.js?v=20261213-game-list-stats-v1';
 
 const STYLE_ID = 'game-list-registration-status-style';
 
@@ -33,7 +35,7 @@ function ensureStyles() {
 
 function publicSummaryForGame(game) {
   const summary = (state.publicGameSummaries || []).find(item => (item.gameId || item.id) === game.id);
-  return summary && Number(summary.schemaVersion) >= 4 ? summary : null;
+  return summary && Number(summary.schemaVersion) >= PUBLIC_GAME_SUMMARY_SCHEMA_VERSION ? summary : null;
 }
 
 function statusHtml(game) {
