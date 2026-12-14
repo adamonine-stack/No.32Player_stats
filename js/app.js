@@ -68,7 +68,7 @@ import { buildStandaloneTournament, findDuplicateStandaloneTournament } from "./
 import { tournamentSeasonId, commitTournamentEdit } from "./calculations/tournament-edit-calculations.js?v=20261118-v1";
 import { KINKI_2026_EVENTS, planKinki2026Results, applyKinki2026Results } from './core/verified-kinki-import.js?v=20261130-jwc-review-v1';
 const quickInputStyles=document.createElement('link');quickInputStyles.rel='stylesheet';quickInputStyles.href='./styles/quick-input.css?v=20260908-quarter-session-v1';document.head.appendChild(quickInputStyles);
-if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261214-game-sort-v1').catch(error=>console.warn('Service worker registration failed',error));
+if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261214-game-sort-v2').catch(error=>console.warn('Service worker registration failed',error));
 installOfflineSyncListeners();
 const nav=[['home','ホーム'],['players','選手'],['opponentTeams','対戦チーム'],['games','試合'],['stats','分析'],['team','チーム'],['settings','設定']];
 const navIcons={home:'home',players:'person',opponentTeams:'shield',games:'edit_note',stats:'bar_chart',team:'groups',settings:'settings'};
@@ -84,7 +84,7 @@ function sameDateOrderValue(g={}){const same=Number(g.sameDateOrder);if(Number.i
 function createdOrderValue(g={}){if(g.createdAt?.seconds)return Number(g.createdAt.seconds);const t=Date.parse(g.createdAt||g.updatedAt||'');return Number.isFinite(t)?t:0}
 function sortGamesByDateAndSameDateOrder(games=[],direction=state.gameSortDirection){const dateDirection=direction==='asc'?1:-1;return [...games].sort((a,b)=>{const da=normalizeGameDate(a.date||a.gameDate),db=normalizeGameDate(b.date||b.gameDate);if(da!==db)return da>db?dateDirection:-dateDirection;const oa=sameDateOrderValue(a),ob=sameDateOrderValue(b);if(oa!==ob)return oa-ob;const ca=createdOrderValue(a),cb=createdOrderValue(b);if(ca!==cb)return ca-cb;return String(a.id||'').localeCompare(String(b.id||''))})}
 function selectedSeason(){return state.seasons.find(item=>item.id===state.selectedSeasonId)||state.seasons.find(item=>item.id===state.activeSeasonId)||normalizeSeason(DEFAULT_SEASONS[1])}
-function refreshSeasonScope(){state.games=sortGamesByDateAndSameDateOrder(filterBySeason(state.allGames,state.selectedSeasonId,DEFAULT_SEASON_ID));const memberships=new Map(state.playerSeasons.filter(item=>item.seasonId===state.selectedSeasonId).map(item=>[item.playerId,item]));state.players=sortPlayersByCategoryAndNumber(state.allPlayers.map(item=>playerForSeason(item,memberships.get(item.id))).filter(item=>item.active!==false));if(!state.players.some(item=>item.id===state.lastPlayerId))state.lastPlayerId=state.players[0]?.id||''}
+function refreshSeasonScope(){state.games=sortGamesByDateAndSameDateOrder(filterBySeason(state.allGames,state.selectedSeasonId,DEFAULT_SEASON_ID).map(game=>{const order=pendingGameSortOrders.get(game.id);return order===undefined?game:{...game,sameDateOrder:order}}));const memberships=new Map(state.playerSeasons.filter(item=>item.seasonId===state.selectedSeasonId).map(item=>[item.playerId,item]));state.players=sortPlayersByCategoryAndNumber(state.allPlayers.map(item=>playerForSeason(item,memberships.get(item.id))).filter(item=>item.active!==false));if(!state.players.some(item=>item.id===state.lastPlayerId))state.lastPlayerId=state.players[0]?.id||''}
 function seasonOptions(includeAll=false){const options=[...state.seasons].sort((a,b)=>b.sortOrder-a.sortOrder).map(item=>`<option value="${item.id}" ${item.id===state.selectedSeasonId?'selected':''}>${escapeHtml(item.name)}${item.id===state.activeSeasonId?'　現在':''}</option>`).join('');return `${includeAll?`<option value="${ALL_SEASONS_ID}" ${state.selectedSeasonId===ALL_SEASONS_ID?'selected':''}>全世代</option>`:''}${options}`}
 function seasonSwitcher(){const season=selectedSeason(),past=state.selectedSeasonId!==state.activeSeasonId&&state.selectedSeasonId!==ALL_SEASONS_ID;return `<div class="season-switcher ${past?'past':''}"><label><span>世代：</span><select id="globalSeasonSelect">${seasonOptions(true)}</select></label>${past?`<small>過去世代：${escapeHtml(season.name)}</small>`:''}</div>`}
 function bindSeasonSwitcher(){const select=$('#globalSeasonSelect');if(select)select.onchange=event=>{state.selectedSeasonId=event.target.value;setSelectedSeasonId(state.selectedSeasonId);state.targetId='';state.teamTargetId='';state.analysisReturn=null;state.teamReturn=null;ensureSeasonSync();refreshSeasonScope();render()}}
@@ -981,13 +981,14 @@ function bindGameSorting(){
   });
 }
 function gameById(id){return state.games.find(g=>g.id===id)}
-function sameGameDate(a,b){return normalizeGameDate(a?.date||a?.gameDate)===normalizeGameDate(b?.date||b?.gameDate)}
+function sameGameDate(a,b){return Boolean(a&&b&&normalizeGameDate(a.date||a.gameDate)===normalizeGameDate(b.date||b.gameDate))}
 function canMoveWithinSameGameDate(sourceEl,targetEl){return sameGameDate(gameById(sourceEl?.dataset?.gameId),gameById(targetEl?.dataset?.gameId))}
 async function saveGameOrderFromDom(item,originalNext){
   if(!state.user||!item||item.nextSibling===originalNext)return;
   const game=gameById(item.dataset.gameId);
   if(!game)throw new Error('Game no longer exists');
   const date=normalizeGameDate(game.date||game.gameDate);
+  if(pendingGameSortDates.has(date))throw new Error('Game order is already saving');
   const sameDate=state.games.filter(g=>normalizeGameDate(g.date||g.gameDate)===date);
   const byId=new Map(sameDate.map(g=>[g.id,g]));
   const ids=[...document.querySelectorAll('.game-sort-item')].map(el=>el.dataset.gameId).filter(id=>byId.has(id));
@@ -996,8 +997,19 @@ async function saveGameOrderFromDom(item,originalNext){
   if(!changes.length)return;
   const batch=writeBatch(db);
   for(const {id,i} of changes)batch.update(doc(db,'games',id),{sameDateOrder:i,updatedAt:serverTimestamp()});
-  await batch.commit();
-  toast('並び順を保存しました');
+  pendingGameSortDates.add(date);
+  for(const {id,i} of changes)pendingGameSortOrders.set(id,i);
+  refreshSeasonScope();
+  try{
+    await batch.commit();
+    const orders=new Map(changes.map(({id,i})=>[id,i]));
+    state.allGames=state.allGames.map(g=>orders.has(g.id)?{...g,sameDateOrder:orders.get(g.id)}:g);
+    toast('並び順を保存しました');
+  }finally{
+    pendingGameSortDates.delete(date);
+    for(const {id} of changes)pendingGameSortOrders.delete(id);
+    refreshSeasonScope();
+  }
 }
 async function saveSameDateOrdersForDate(date,{promotedGame=null,excludeId=''}={}){
   const key=normalizeGameDate(date);if(!key)return;
@@ -1006,6 +1018,7 @@ async function saveSameDateOrdersForDate(date,{promotedGame=null,excludeId=''}={
   for(let i=0;i<ordered.length;i++) await setDoc(doc(db,'games',ordered[i].id),{sameDateOrder:i,updatedAt:serverTimestamp()},{merge:true});
 }
 let activeSort=null, sortPressTimer=null;
+const pendingGameSortOrders=new Map(), pendingGameSortDates=new Set();
 function sortPoint(e){const t=e.touches?.[0]||e.changedTouches?.[0]||e;return{clientX:t.clientX,clientY:t.clientY}}
 function bindSortHandle(handle,item,itemSelector,saveOrder,canMove){
   handle.addEventListener('contextmenu',e=>{e.preventDefault();e.stopPropagation()});
@@ -1021,13 +1034,79 @@ function scheduleHandleSort(handle,item,itemSelector,saveOrder,e,canMove){
   e.preventDefault();e.stopPropagation();if(activeSort||sortPressTimer)return;
   // The dedicated game handle already suppresses native touch scrolling.
   // Start immediately, rather than losing movement during a long-press timer.
-  if(itemSelector==='.game-sort-item'&&canMove){startHandleSort(handle,item,itemSelector,saveOrder,e,canMove);return}
+  if(itemSelector==='.game-sort-item'&&canMove){startGameHandleSort(handle,item,itemSelector,saveOrder,e,canMove);return}
   const terminalEvents=['pointerup','pointercancel','touchend','touchcancel'];
   const clear=()=>{clearTimeout(sortPressTimer);sortPressTimer=null;cancelSortPress=null;terminalEvents.forEach(type=>document.removeEventListener(type,clear,true));window.removeEventListener('blur',clear);document.removeEventListener('visibilitychange',clear)};
   cancelSortPress=clear;
   sortPressTimer=setTimeout(()=>{clear();if(item.isConnected)startHandleSort(handle,item,itemSelector,saveOrder,e,canMove)},180);
   terminalEvents.forEach(type=>document.addEventListener(type,clear,true));
   window.addEventListener('blur',clear);document.addEventListener('visibilitychange',clear);
+}
+// Keep the pressed element attached until pointerup: moving a captured
+// element in the DOM during a touch gesture can interrupt Safari pointer delivery.
+function gameDragTargetIndex(centers,y){
+  let target=0;
+  while(target<centers.length-1&&y>=(centers[target]+centers[target+1])/2)target++;
+  return target;
+}
+function startGameHandleSort(handle,item,itemSelector,saveOrder,e,canMove){
+  const game=gameById(item.dataset.gameId);
+  if(!game||!item.isConnected)return;
+  const date=normalizeGameDate(game.date||game.gameDate);
+  if(pendingGameSortDates.has(date)){toast('この日付の並び順を保存中です');return}
+  const parent=item.parentNode,originalNext=item.nextSibling;
+  const rows=[...document.querySelectorAll(itemSelector)].filter(el=>el===item||canMove(item,el));
+  const from=rows.indexOf(item);
+  if(rows.length<2||from<0){toast('同じ日付の試合がないため並び替えできません');return}
+  const rects=rows.map(el=>el.getBoundingClientRect());
+  const centers=rects.map(r=>r.top+r.height/2);
+  const startY=sortPoint(e).clientY, startScroll=window.scrollY||0;
+  const touch=e.type.startsWith('touch'), touchId=e.changedTouches?.[0]?.identifier??e.touches?.[0]?.identifier;
+  const moveEvent=touch?'touchmove':'pointermove',endEvent=touch?'touchend':'pointerup',cancelEvent=touch?'touchcancel':'pointercancel';
+  const styles=rows.map(el=>({transform:el.style.transform,zIndex:el.style.zIndex,transition:el.style.transition}));
+  let target=from,finished=false;
+  const matches=ev=>touch?[...Array.from(ev.changedTouches||[]),...Array.from(ev.touches||[])].some(t=>t.identifier===touchId):ev.pointerId===e.pointerId;
+  const point=ev=>touch?[...Array.from(ev.changedTouches||[]),...Array.from(ev.touches||[])].find(t=>t.identifier===touchId):ev;
+  const move=ev=>{
+    if(finished||!matches(ev))return;
+    if(!item.isConnected){finish(false);return}
+    ev.preventDefault();
+    const y=point(ev)?.clientY;
+    if(!Number.isFinite(y))return;
+    const offset=y-startY+(window.scrollY||0)-startScroll;
+    const center=Math.max(centers[0],Math.min(centers.at(-1),centers[from]+offset));
+    target=gameDragTargetIndex(centers,center);
+    const downGap=from<rows.length-1?rects[from+1].top-rects[from].top:rects[from].height;
+    const upGap=from>0?rects[from].bottom-rects[from-1].bottom:rects[from].height;
+    rows.forEach((el,i)=>{
+      const delta=i===from?center-centers[from]:from<i&&i<=target?-downGap:target<=i&&i<from?upGap:0;
+      el.style.transform=delta?'translateY('+delta+'px)':styles[i].transform;
+    });
+  };
+  const finish=commit=>{
+    if(finished)return;finished=true;
+    document.removeEventListener(moveEvent,move,true);document.removeEventListener(endEvent,end,true);document.removeEventListener(cancelEvent,cancel,true);
+    window.removeEventListener('blur',abort);document.removeEventListener('visibilitychange',abort);
+    const refresh=activeSort?.refresh;
+    rows.forEach((el,i)=>Object.assign(el.style,styles[i]));
+    item.classList.remove('dragging');activeSort=null;
+    if(!touch&&handle.hasPointerCapture?.(e.pointerId))handle.releasePointerCapture?.(e.pointerId);
+    if(commit&&item.isConnected&&target!==from&&rows[target].parentNode===parent){
+      const anchor=target<from?rows[target]:rows[target].nextSibling;
+      parent.insertBefore(item,anchor);
+      // Capture the final DOM order before any snapshot-triggered render.
+      saveOrder(item,originalNext).catch(error=>{console.error('Sort save failed',error);toast('並び順を保存できませんでした。再度お試しください');render()}).finally(()=>{if(refresh)render()});
+    }else if(refresh)render();
+  };
+  const end=ev=>{if(!matches(ev))return;move(ev);ev.stopPropagation();finish(true)};
+  const cancel=ev=>{if(matches(ev))finish(false)};
+  const abort=()=>finish(false);
+  activeSort={item,itemSelector,saveOrder,cancel:abort,gameSort:true,seasonId:state.selectedSeasonId,refresh:false};
+  rows.forEach(el=>{el.style.transition='none'});
+  item.style.zIndex='5';item.classList.add('dragging');
+  document.addEventListener(moveEvent,move,{passive:false,capture:true});document.addEventListener(endEvent,end,{passive:false,capture:true});document.addEventListener(cancelEvent,cancel,true);
+  window.addEventListener('blur',abort);document.addEventListener('visibilitychange',abort);
+  if(!touch)try{handle.setPointerCapture?.(e.pointerId)}catch{}
 }
 function startHandleSort(handle,item,itemSelector,saveOrder,e,canMove){
   e.preventDefault();e.stopPropagation();if(activeSort||!item.isConnected)return;
