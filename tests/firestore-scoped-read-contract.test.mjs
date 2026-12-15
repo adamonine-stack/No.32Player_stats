@@ -19,7 +19,7 @@ test("home reads one player-season summary and defers stats",()=>{
   assert.match(app,/doc\(db,'playerSeasonSummaries',key\)/);
   const calls=viewDataHarness({tab:'home',selectedSeasonId:'season',allGames:[{id:'g'}]});
   assert.deepEqual(calls,[['releasePublic'],['homeSummary']]);
-  assert.match(app,/snapshot\.exists\(\)&&snapshot\.data\(\)\.schemaVersion===PLAYER_SEASON_SUMMARY_SCHEMA_VERSION\)\{state\.homeSummary=.*ensureStatsSync\(\[\],seasonId\)/);
+  assert.match(app,/homeSummaryIsFresh\(homeSummaryCandidate,serverGames,PLAYER_SEASON_SUMMARY_SCHEMA_VERSION\)/);
   assert.match(app,/window\.rebuildHomeSummaries=async/);
   assert.match(app,/queueHomeSummaryRefresh\(changed\)/);
 });

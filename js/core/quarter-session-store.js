@@ -38,6 +38,8 @@ export async function commitQuarterOperation(operation) {
       const clock=operation.historyClock;
       transaction.set(refs[index],clean({...data,historyClock:{...(current?.historyClock||{}),[clock.clientId]:clock.revision},updatedAt:serverTimestamp()}),{merge:true});
     }
+    // A stats-only patch must invalidate the compact read summaries as well.
+    if(!changes[0].patch&&changes.slice(1).some(change=>change.patch))transaction.set(refs[0],{updatedAt:serverTimestamp()},{merge:true});
     transaction.set(receiptRef,clean({operationId:operation.operationId,gameId:operation.gameId,quarter:operation.quarter,deviceId:operation.deviceId,clientCreatedAt:operation.clientCreatedAt,localSequence:operation.localSequence,type:operation.type,ownerUid:operation.ownerUid,syncState:'synced',changes:changes.map(({key,patch})=>({key,patch})),committedAt:serverTimestamp()}));
     return {duplicate:false};
   });

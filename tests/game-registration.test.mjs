@@ -71,3 +71,18 @@ test('new exchange matches never write 交流戦 as a tournament name', () => {
   assert.equal(tournamentNameForGame('exchange_tournament','交流戦'),'交流戦');
   assert.equal(tournamentNameForGame('official','大会A'),'大会A');
 });
+
+// Freshness checks run with the existing game registration CI.
+import { homeSummaryIsFresh, stalePublicGameIds, confirmedSnapshot } from '../js/calculations/sync-freshness.js';
+test('only changed games fall back to source stats; home aggregate rejects an older revision',()=>{
+ const games=[{id:'a',updatedAt:{seconds:10}},{id:'b',updatedAt:{seconds:20}}];
+ const summaries=[{gameId:'a',schemaVersion:5,updatedAt:{seconds:10}},{gameId:'b',schemaVersion:5,updatedAt:{seconds:19}}];
+ assert.deepEqual(stalePublicGameIds(games,summaries,5),['b']);
+ assert.deepEqual(stalePublicGameIds(games,[...summaries.slice(0,1),{...summaries[1],updatedAt:{seconds:20}}],5),[]);
+ assert.equal(homeSummaryIsFresh({schemaVersion:2,sourceGameCount:2,updatedAt:{seconds:19}},games,2),false);
+ assert.equal(homeSummaryIsFresh({schemaVersion:2,sourceGameCount:2,updatedAt:{seconds:20}},games,2),true);
+ assert.equal(homeSummaryIsFresh({schemaVersion:2,sourceGameCount:3,updatedAt:{seconds:20}},games,2),false);
+ assert.equal(confirmedSnapshot({metadata:{fromCache:true,hasPendingWrites:false}}),false);
+ assert.equal(confirmedSnapshot({metadata:{fromCache:false,hasPendingWrites:true}}),false);
+ assert.equal(confirmedSnapshot({metadata:{fromCache:false,hasPendingWrites:false}}),true);
+});

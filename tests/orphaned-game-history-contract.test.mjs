@@ -7,7 +7,7 @@ test('authoritative games snapshots and auth restore both prune orphaned local o
   const localHistory=await readFile(new URL('../js/core/local-history.js',import.meta.url),'utf8');
   assert.match(app,/gamesSnapshotAuthoritative=false/);
   assert.match(app,/gamesSnapshotAuthoritative=false;serverGames=\[\]/);
-  assert.match(app,/if\(!s\.metadata\.fromCache\)\{gamesSnapshotAuthoritative=true;await reconcileLoadedAuthoritativeGames\(seasonId\)\}/);
+  assert.match(app,/if\(confirmedSnapshot\(s\)\)\{gamesSnapshotAuthoritative=true;await reconcileLoadedAuthoritativeGames\(seasonId\)\}/);
   assert.match(app,/if\(u&&gamesSnapshotAuthoritative\)await reconcileLoadedAuthoritativeGames\(/);
   assert.match(app,/await reconcileLoadedAuthoritativeGames[\s\S]*await initializeOfflineSync\(u\)/);
   assert.match(app,/async function reconcileLoadedAuthoritativeGames\(seasonId\)\{const reconciliation=await reconcileAuthoritativeGames\(serverGames,\{seasonId,allSeasonsId:ALL_SEASONS_ID\}\)/);

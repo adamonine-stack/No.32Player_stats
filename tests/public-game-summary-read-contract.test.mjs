@@ -7,7 +7,7 @@ const ui=fs.readFileSync(new URL('../js/ui/game-list-registration-status.js',imp
 
 test('anonymous game list uses summaries only after complete coverage',()=>{
  assert.match(app,/if\(state\.tab==='games'\)\{if\(state\.user\)/);
- assert.match(app,/if\(publicGameSummaryCoverageReady\(\)\)ensureStatsSync\(\[\],seasonId\);else ensureStatsSync\(state\.allGames\.map\(game=>game\.id\),seasonId\)/);
+ assert.match(app,/if\(publicGameSummaryCoverageReady\(\)\)ensureStatsSync\(\[\],seasonId\);else ensureStatsSync\(stalePublicGameIds\(state\.allGames,state\.publicGameSummaries,PUBLIC_GAME_SUMMARY_SCHEMA_VERSION\),seasonId\)/);
 });
 
 test('anonymous game detail scopes raw stats to one game',()=>{
