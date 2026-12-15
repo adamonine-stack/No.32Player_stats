@@ -86,3 +86,17 @@ test('only changed games fall back to source stats; home aggregate rejects an ol
  assert.equal(confirmedSnapshot({metadata:{fromCache:false,hasPendingWrites:true}}),false);
  assert.equal(confirmedSnapshot({metadata:{fromCache:false,hasPendingWrites:false}}),true);
 });
+
+import { gameSeasonForSave, seasonIdFromGameDate, scopedGameRows } from '../js/calculations/season-calculations.js';
+test('all seasons is only a view filter: December and March games remain visible in their concrete seasons',()=>{
+ const rows=[{id:'old',date:'2026-03-29',seasonId:'all'},{id:'new',date:'2026-12-13',seasonId:'all'},{id:'good',date:'2026-08-23',seasonId:'season_2026_27'}];
+ assert.equal(gameSeasonForSave({},'all','2026-12-13'),'season_2026_27');
+ assert.equal(gameSeasonForSave({},'all','2026-03-29'),'season_2025_26');
+ assert.equal(gameSeasonForSave(rows[1],'all','2026-12-13'),'season_2026_27');
+ assert.equal(gameSeasonForSave(rows[2],'all','2026-03-29'),'season_2026_27');
+ assert.equal(seasonIdFromGameDate('2026-02-30'),'');
+ assert.deepEqual(scopedGameRows(rows,'season_2026_27').map(g=>g.id),['new','good']);
+ assert.deepEqual(scopedGameRows(rows,'season_2025_26').map(g=>g.id),['old']);
+ assert.equal(scopedGameRows(rows,'all').length,3);
+ assert.equal(rows[1].seasonId,'all');
+});

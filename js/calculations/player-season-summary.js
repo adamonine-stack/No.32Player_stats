@@ -1,3 +1,4 @@
+import { scopedGameRows } from "./season-calculations.js";
 import { STAT_KEYS, derived, statHasRegisteredData, sumStats } from "./stats-calculations.js";
 import { averagePlayerPlayingTime, playerHasPlayingTime } from "./participation-calculations.js?v=20260916-substitution-dedupe-v1";
 
@@ -8,7 +9,7 @@ export function playerSeasonSummaryId(seasonId, playerId) {
 }
 
 export function buildPlayerSeasonSummary({ seasonId, playerId, games = [], stats = [] } = {}) {
-  const seasonGames = games.filter(game => seasonId === "all" || game.seasonId === seasonId);
+  const seasonGames = scopedGameRows(games,seasonId).filter(game=>seasonId==="all"||game.seasonId===seasonId);
   const gameById = new Map(seasonGames.map(game => [game.id, game]));
   const playerStats = stats.filter(stat => stat.playerId === playerId && gameById.has(stat.gameId) && statHasRegisteredData(stat, gameById.get(stat.gameId)));
   const enteredIds = new Set(playerStats.map(stat => stat.gameId));

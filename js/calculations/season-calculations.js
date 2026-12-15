@@ -42,3 +42,27 @@ export function playerForSeason(player = {}, membership = null) {
 }
 export function rankForGame(game = {}, team = {}, fallback = DEFAULT_SEASON_ID) { const seasonId = effectiveSeasonId(game, fallback), label = seasonLabelForId(seasonId), value = team.seasonRanks?.[label] || team.teamSeasonData?.[seasonId]; return value?.rank || team.calculatedRank || team.teamRank || team.rank || null; }
 export function seasonLabelForId(id = "") { const match = String(id).match(/^season_(\d{4})_(\d{2,4})$/); return match ? `${match[1]}-${match[2].slice(-2)}` : id; }
+
+ // "all" is a view filter, never a stored game season.
+export function seasonIdFromGameDate(value) {
+  const match=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(!match)return '';
+  const year=Number(match[1]),month=Number(match[2]),day=Number(match[3]);
+  if(month<1||month>12||day<1||day>new Date(Date.UTC(year,month,0)).getUTCDate())return '';
+  const start=month>=4?year:year-1;
+  return `season_${start}_${String(start+1).slice(-2)}`;
+}
+export function gameSeasonForSave(game={},selected=DEFAULT_SEASON_ID,date=game.date||game.gameDate,active=DEFAULT_SEASON_ID) {
+  const concrete=id=>typeof id==='string'&&/^season_\d{4}_\d{2,4}$/.test(id);
+  if(concrete(game.seasonId))return game.seasonId;
+  if(game.seasonId===ALL_SEASONS_ID||selected===ALL_SEASONS_ID)return seasonIdFromGameDate(date)||(concrete(active)?active:DEFAULT_SEASON_ID);
+  return concrete(selected)?selected:seasonIdFromGameDate(date)||(concrete(active)?active:DEFAULT_SEASON_ID);
+}
+export function normalizeLegacyGameSeason(game) {
+  if(game.seasonId!==ALL_SEASONS_ID)return game;
+  const seasonId=seasonIdFromGameDate(game.date||game.gameDate);
+  return seasonId?{...game,seasonId}:game;
+}
+export function scopedGameRows(rows,seasonId) {
+  return filterBySeason(rows.map(normalizeLegacyGameSeason),seasonId);
+}
