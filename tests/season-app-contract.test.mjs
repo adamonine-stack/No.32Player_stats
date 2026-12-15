@@ -4,3 +4,8 @@ const app=readFileSync(new URL("../js/app.js",import.meta.url),"utf8"),index=rea
 assert.ok(app.includes("CURRENT_GAME_RANK_SYNC_VERSION"),"current rank sync version");
 assert.ok(app.includes("syncGameOpponentRanksForTeams"),"game opponent ranks sync");
 assert.ok(app.includes("ensureCurrentGameOpponentRanks"),"one-time stale rank migration");
+
+assert.ok(!app.includes('id="refreshLatestGames"'), "game list has no manual refresh button");
+assert.ok(!app.includes("$('#refreshLatestGames')"), "obsolete click binding is removed");
+assert.ok(app.includes('id="gameReadStatusText"'), "game sync status stays visible");
+assert.ok(app.includes('await refreshLatestGames()'), "season repair can still refresh games");
