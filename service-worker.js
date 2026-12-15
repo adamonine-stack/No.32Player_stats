@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r32-shell-20261215-sync-v1';
+const CACHE_NAME = 'r32-shell-20261215-sync-v2';
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -13,7 +13,7 @@ const APP_SHELL = [
   "./js/ui/game-history-fixed-nav.js?v=20260909-bottom-v2",
   "./js/ui/game-history-edit-position.js?v=20260905-v1",
   "./js/ui/pending-history-rehydrate.js?v=20261025-test-repair-v1",
-  "./js/ui/game-list-registration-status.js?v=20261213-game-list-stats-v1",
+  "./js/ui/game-list-registration-status.js?v=20261215-sync-v1",
   "./js/calculations/game-list-status-calculations.js",
   "./js/calculations/game-list-status-calculations.js?v=20261213-game-list-stats-v1",
   "./js/calculations/public-game-summary.js?v=20261213-game-list-stats-v1",
@@ -67,7 +67,7 @@ const APP_SHELL = [
   "./js/ui/mobile-modal-viewport-fit.js?v=20260912-mobile-only-v1",
   "./js/ui/game-history-view-mode.js?v=20260830-category-colors-v1",
   "./js/ui/assist-history-selection.js?v=20260901-v1",
-  "./js/app.js?v=20261215-sync-v1",
+  "./js/app.js?v=20261215-sync-v2",
   "./js/calculations/sync-freshness.js?v=20261215-sync-v1",
   "./js/calculations/opponent-identity-repair.js",
   "./js/data/opponent-team-type-backfill.js",

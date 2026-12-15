@@ -1,3 +1,4 @@
+import { summaryCoversGame } from '../calculations/sync-freshness.js?v=20261215-sync-v1';
 import { state } from '../core/state.js?v=20260915-settings-stable-v1';
 import { gameListRegistrationStatus, foulRegistrationQuarterCount, gameListActionStatus } from '../calculations/game-list-status-calculations.js?v=20261213-game-list-stats-v1';
 
@@ -35,7 +36,7 @@ function ensureStyles() {
 
 function publicSummaryForGame(game) {
   const summary = (state.publicGameSummaries || []).find(item => (item.gameId || item.id) === game.id);
-  return summary && Number(summary.schemaVersion) >= PUBLIC_GAME_SUMMARY_SCHEMA_VERSION ? summary : null;
+  return summaryCoversGame(summary, game, PUBLIC_GAME_SUMMARY_SCHEMA_VERSION) ? summary : null;
 }
 
 function statusHtml(game) {
