@@ -327,10 +327,11 @@
 
   #modalRoot > .modal.quick-sheet-modal > .card:has(#saveQuickFt) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas: "player player" "head head" "attempt-label made-label" "attempts made" "save save";
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-areas: "player player" "head head" "attempt-label attempts" "made-label made" "save save";
     align-content: start;
-    gap: 6px 12px;
+    align-items: center;
+    gap: 8px 12px;
   }
   .quick-sheet-modal .quick-selected-player { grid-area: player; }
   .quick-sheet-modal .quick-sheet-head { grid-area: head; }
@@ -340,7 +341,19 @@
     grid-area: attempts;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .quick-sheet-modal .quick-ft-options:has([data-ft-made]) { grid-area: made; }
+  .quick-sheet-modal .quick-ft-options:has([data-ft-made]) {
+    grid-area: made;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #modalRoot > .modal.quick-entry-modal .card:has(#saveQuickFt) .quick-ft-label {
+    margin: 0;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  #modalRoot > .modal.quick-entry-modal .card:has(#saveQuickFt) .quick-ft-options button {
+    min-height: 44px;
+    font-size: 18px;
+  }
   .quick-sheet-modal #saveQuickFt { grid-area: save; min-height: 44px; }
 
   /* Shot input: retain the original interactive court, placed beside its controls. */
