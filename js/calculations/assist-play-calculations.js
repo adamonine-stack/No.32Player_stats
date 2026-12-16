@@ -99,6 +99,21 @@ export function planAssistMutation(originalGame, originalStats, players, action)
     }
     Object.assign(ref.record,isAssistEvent(ref.item)?{shotEventId:null,shooterPlayerId:null,playId:null}:{assistEventId:null,assistPlayerId:null});touch(ref);
   };
+  // Deleting a made basket also removes its explicitly linked AST, not unrelated ASTs.
+  const deleteLinkedAssist = ref => {
+    if(!isMadeEvent(ref.item))return;
+    const linked=game.playEvents.filter(event=>isAssistEvent(event)&&sameQuarter(event,ref.item)&&event.playerId!==ref.item.playerId&&(
+      event.shotEventId===ref.item.eventId ||
+      (event.id===ref.record.assistEventId&&!event.shotEventId)
+    ));
+    for(const event of linked){
+      const {stat,source}=sourceFor(event.playerId,ref.item.quarter);
+      source.ast=Math.max(0,Number(source.ast||0)-1);
+      changed.add(stat.id);
+    }
+    const ids=new Set(linked.map(event=>event.id));
+    game.playEvents=game.playEvents.filter(event=>!ids.has(event.id));
+  };
   const replaceShots = (playerId,quarter,nextShots) => {
     const {stat,source}=sourceFor(playerId,quarter),previous=source.shots||[];
     const totals=detailedShotTotals(source,previous,nextShots),fouled=Math.max(0,Number(source.fouled||0)-Number(source.shotFouledCount||0)+shotReceivedFoulCount(nextShots));
@@ -109,7 +124,7 @@ export function planAssistMutation(originalGame, originalStats, players, action)
     const {stat,source}=sourceFor(action.playerId,action.quarter);
     const next={...source,...action.values};
     const reconciled=reconcileStatEvents({game,player:players.find(p=>p.id===action.playerId)||{id:action.playerId},quarter:action.quarter,previous:source,next,pending:action.pending||[]});
-    for(const id of reconciled.removed){const item=history().find(e=>e.eventId===id);if(item?.shotEventId||item?.assistEventId)unlink(resolve(id))}
+    for(const id of reconciled.removed){const item=history().find(e=>e.eventId===id);if(item){const ref=resolve(id);deleteLinkedAssist(ref);if(item.shotEventId||item.assistEventId)unlink(ref)}}
     game.playEvents=[...game.playEvents.filter(e=>!reconciled.removed.includes(e.id)),...reconciled.added];
     Object.assign(source,action.values);changed.add(stat.id);
     return {game,stats:stats.filter(s=>changed.has(s.id)),addedIds:reconciled.added.map(e=>e.id)};
@@ -133,7 +148,7 @@ export function planAssistMutation(originalGame, originalStats, players, action)
   } else if(action.kind==='unlink') {
     unlink(resolve(action.eventId));return {game,stats:stats.filter(s=>changed.has(s.id)),addedIds};
   } else if(action.kind==='delete') {
-    const found=history().find(item=>item.eventId===action.eventId);if(!found)return {game,stats:[],addedIds};const ref=resolve(action.eventId);unlink(ref);
+    const found=history().find(item=>item.eventId===action.eventId);if(!found)return {game,stats:[],addedIds};const ref=resolve(action.eventId);deleteLinkedAssist(ref);unlink(ref);
     if(ref.item.sourceKind==='shot') {const {source}=sourceFor(ref.item.playerId,ref.item.quarter);replaceShots(ref.item.playerId,ref.item.quarter,source.shots.filter(s=>s.id!==ref.item.sourceId))}
     else {const {stat,source}=sourceFor(ref.item.playerId,ref.item.quarter);if(ref.item.type==='freeThrow'){source.fta=Math.max(0,Number(source.fta||0)-Number(ref.record.attempts||0));source.ftm=Math.max(0,Number(source.ftm||0)-Number(ref.record.made||0))}else{const key=ref.item.type==='foul'?'pf':ref.item.type==='foulReceived'?'fouled':ref.item.statKey;source[key]=Math.max(0,Number(source[key]||0)-1);}changed.add(stat.id);game.playEvents=game.playEvents.filter(e=>e.id!==ref.record.id)}
     return {game,stats:stats.filter(s=>changed.has(s.id)),addedIds};
