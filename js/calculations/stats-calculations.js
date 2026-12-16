@@ -118,6 +118,6 @@ export function derived(stats) {
   const pts = stats.twoPm * 2 + stats.threePm * 3 + stats.ftm;
   const stl = stats.passCut + stats.dribbleCut + stats.stealOther;
   const reb = stats.or + stats.dr;
-  const to = stats.passMiss + stats.dribbleMiss + stats.catchMiss + stats.violation + stats.otherTo;
+  const to = stats.passMiss + stats.dribbleMiss + stats.catchMiss + stats.violation + stats.otherTo + num(stats.teamTo);
   return { games, fga, fgm, pts, stl, reb, to };
 }

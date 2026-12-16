@@ -1,4 +1,5 @@
-import { buildGameHistory, createPlayEvent, reconcileStatEvents } from './game-event-calculations.js?v=20260908-quarter-session-v2';
+import { isTeamEvent, saveTeamEvent } from './team-event-calculations.js';
+import { buildGameHistory, createPlayEvent, reconcileStatEvents } from './game-event-calculations.js?v=20261216-team-events-v1';
 import { currentPlayersAt, quarterParticipation, quarterDurationSeconds, validateQuarterParticipation } from './participation-calculations.js?v=20260916-substitution-dedupe-v1';
 import { detailedShotTotals, shotReceivedFoulCount } from './shot-calculations.js?v=20260822-foul-stats-v2';
 
@@ -30,6 +31,8 @@ export function assistCandidates(game, quarter, shot, players, stats = []) {
 }
 
 export function planAssistMutation(originalGame, originalStats, players, action) {
+  if(action.kind==='saveTeamEvent')return saveTeamEvent(originalGame,action);
+  if(action.kind==='delete'&&(originalGame.playEvents||[]).some(e=>e.id===action.eventId&&isTeamEvent(e)))return {game:{...originalGame,playEvents:originalGame.playEvents.filter(e=>e.id!==action.eventId)},stats:[],addedIds:[]};
   const game = {...originalGame,playEvents:(originalGame.playEvents||[]).map(e=>({...e}))};
   const isQuarterMap = value => value != null && typeof value === 'object' && !Array.isArray(value);
   // The client holds stats for multiple games; player IDs are shared across games.

@@ -1,5 +1,5 @@
 import { db, doc, getDoc, setDoc, serverTimestamp } from './firebase.js?v=20260901-scoped-reads-v1';
-import { commitAssistMutation } from './assist-play-store.js?v=20260908-quarter-session-v2';
+import { commitAssistMutation } from './assist-play-store.js?v=20261216-team-events-v1';
 import { commitQuickFreeThrowMutation, commitQuickStatMutation } from './quick-history-store.js?v=20260908-quarter-session-v2';
 import { commitQuarterOperation } from './quarter-session-store.js?v=20260916-history-rebase-v1';
 import { sessionScope } from './quarter-session-model.js?v=20260916-history-rebase-v1';
@@ -172,6 +172,7 @@ function pendingOperationSummary(operation={}) {
     if(data.temporaryPlayers)return '未登録選手の保存';
     return '試合情報の更新';
   }
+  if(action.kind==='saveTeamEvent')return 'チームスタッツ登録';
   if(action.kind==='saveShot')return 'シュート登録';
   if(action.kind==='delete')return '履歴削除';
   if(action.kind==='edit')return '履歴修正';
