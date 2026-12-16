@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r32-shell-20261216-team-events-v1';
+const CACHE_NAME = 'r32-shell-20261216-team-events-v2';
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -67,7 +67,7 @@ const APP_SHELL = [
   "./js/ui/mobile-modal-viewport-fit.js?v=20260912-mobile-only-v1",
   "./js/ui/game-history-view-mode.js?v=20260830-category-colors-v1",
   "./js/ui/assist-history-selection.js?v=20260901-v1",
-  "./js/app.js?v=20261216-team-events-v1",
+  "./js/app.js?v=20261216-team-events-v2",
   "./js/calculations/sync-freshness.js?v=20261215-sync-v1",
   "./js/calculations/opponent-identity-repair.js",
   "./js/data/opponent-team-type-backfill.js",
