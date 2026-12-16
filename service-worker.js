@@ -1,9 +1,9 @@
-const CACHE_NAME = 'r32-shell-20261216-team-grid-v1';
+const CACHE_NAME = 'r32-shell-20261216-landscape-ft-rows-v1';
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./styles/mobile-landscape-stats.css?v=20261215-landscape-layout-v3",
+  "./styles/mobile-landscape-stats.css?v=20261216-landscape-ft-rows-v1",
   "./styles/mobile-bottom-nav.css?v=20261121-iphone-fixed-nav-v1",
   "./styles/quick-keyboard.css?v=20260906-v2",
   "./js/ui/quick-keyboard.js?v=20260905-v1",
