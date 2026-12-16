@@ -16,7 +16,8 @@ function reorderQuickPlayers() {
   });
 
   if (sorted.every((button, index) => button === buttons[index])) return;
-  sorted.forEach(button => grid.appendChild(button));
+  const teamButton = grid.querySelector("#quickTeamStats");
+  sorted.forEach(button => grid.insertBefore(button, teamButton));
 }
 
 const root = document.getElementById("modalRoot");
