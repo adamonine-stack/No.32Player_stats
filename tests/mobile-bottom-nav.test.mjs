@@ -7,7 +7,7 @@ const css = readFileSync(new URL('../styles/mobile-bottom-nav.css', import.meta.
 const picker = readFileSync(new URL('../js/ui/aggregation-target-picker.js', import.meta.url), 'utf8');
 
 test('mobile bottom navigation stays viewport fixed without changing desktop styling', () => {
-  assert.match(index, /styles\/mobile-bottom-nav\.css\?v=20261220-mobile-viewport-v2/);
+  assert.match(index, /styles\/mobile-bottom-nav\.css\?v=20261220-mobile-viewport-v3/);
   assert.match(css, /@media screen and \(max-width: 800px\)/);
   assert.match(css, /overflow-x: clip !important/);
   assert.match(css, /body > #mobileNav\.tabbar\s*\{[\s\S]*position: fixed !important/);
@@ -35,7 +35,15 @@ test('score save and all modal closures release focus before removing the editor
 test('viewport recovery assets are versioned and included in offline shell', () => {
   const sw = readFileSync(new URL('../service-worker.js', import.meta.url), 'utf8');
   for (const asset of ['styles/mobile-bottom-nav.css', 'js/ui/mobile-bottom-nav.js', 'js/app.js']) {
-    assert.ok(index.includes(asset + '?v=20261220-mobile-viewport-v2'));
-    assert.ok(sw.includes(asset + '?v=20261220-mobile-viewport-v2'));
+    assert.ok(index.includes(asset + '?v=20261220-mobile-viewport-v3'));
+    assert.ok(sw.includes(asset + '?v=20261220-mobile-viewport-v3'));
   }
+});
+
+test('finishing a quarter centers the score field inside the modal card only', () => {
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const finish = app.slice(app.indexOf('function finishQuarterStats'), app.indexOf('const quickInputSessions'));
+  assert.match(finish, /row\?\.closest\('#modalRoot > \.modal > \.card'\)/);
+  assert.match(finish, /card\.scrollTop\+=/);
+  assert.doesNotMatch(finish, /scrollIntoView/);
 });

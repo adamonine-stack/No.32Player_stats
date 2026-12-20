@@ -70,7 +70,7 @@ import { buildStandaloneTournament, findDuplicateStandaloneTournament } from "./
 import { tournamentSeasonId, commitTournamentEdit } from "./calculations/tournament-edit-calculations.js?v=20261118-v1";
 import { KINKI_2026_EVENTS, planKinki2026Results, applyKinki2026Results } from './core/verified-kinki-import.js?v=20261130-jwc-review-v1';
 const quickInputStyles=document.createElement('link');quickInputStyles.rel='stylesheet';quickInputStyles.href='./styles/quick-input.css?v=20260908-quarter-session-v1';document.head.appendChild(quickInputStyles);
-if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261220-mobile-viewport-v2').catch(error=>console.warn('Service worker registration failed',error));
+if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261220-mobile-viewport-v3').catch(error=>console.warn('Service worker registration failed',error));
 installOfflineSyncListeners();
 const nav=[['home','ホーム'],['players','選手'],['opponentTeams','対戦チーム'],['games','試合'],['stats','分析'],['team','チーム'],['settings','設定']];
 const navIcons={home:'home',players:'person',opponentTeams:'shield',games:'edit_note',stats:'bar_chart',team:'groups',settings:'settings'};
@@ -1753,7 +1753,13 @@ function finishQuarterStats(gameId,quarter){
   gameForm(game);
   const heading=$('#modalRoot h2');if(heading)heading.textContent='ゲームスコア入力';
   const row=$(`#qTeam${quarter}`)?.closest('.quarter-score-row');
-  requestAnimationFrame(()=>row?.scrollIntoView({block:'center'}));
+  // Scroll the form card, never the locked document/visual viewport on iOS.
+  const card=row?.closest('#modalRoot > .modal > .card');
+  requestAnimationFrame(()=>{
+    if(!row?.isConnected||!card?.isConnected)return;
+    const rowRect=row.getBoundingClientRect(),cardRect=card.getBoundingClientRect();
+    card.scrollTop+=rowRect.top-cardRect.top-(card.clientHeight-rowRect.height)/2;
+  });
 }
 
 const quickInputSessions=new Map();

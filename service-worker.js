@@ -1,10 +1,10 @@
-const CACHE_NAME = 'r32-shell-20261220-mobile-viewport-v2';
+const CACHE_NAME = 'r32-shell-20261220-mobile-viewport-v3';
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
   "./styles/mobile-landscape-stats.css?v=20261216-landscape-ft-rows-v1",
-  "./styles/mobile-bottom-nav.css?v=20261220-mobile-viewport-v2",
+  "./styles/mobile-bottom-nav.css?v=20261220-mobile-viewport-v3",
   "./styles/quick-keyboard.css?v=20260906-v2",
   "./js/ui/quick-keyboard.js?v=20260905-v1",
   "./js/ui/quick-input-touch-fix.js?v=20260906-mouse-v2",
@@ -67,8 +67,8 @@ const APP_SHELL = [
   "./js/ui/mobile-modal-viewport-fit.js?v=20260912-mobile-only-v1",
   "./js/ui/game-history-view-mode.js?v=20260830-category-colors-v1",
   "./js/ui/assist-history-selection.js?v=20260901-v1",
-  "./js/app.js?v=20261220-mobile-viewport-v2",
-  "./js/ui/mobile-bottom-nav.js?v=20261220-mobile-viewport-v2",
+  "./js/app.js?v=20261220-mobile-viewport-v3",
+  "./js/ui/mobile-bottom-nav.js?v=20261220-mobile-viewport-v3",
   "./js/calculations/sync-freshness.js?v=20261215-sync-v1",
   "./js/calculations/opponent-identity-repair.js",
   "./js/data/opponent-team-type-backfill.js",
