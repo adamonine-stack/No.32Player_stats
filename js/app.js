@@ -70,7 +70,7 @@ import { buildStandaloneTournament, findDuplicateStandaloneTournament } from "./
 import { tournamentSeasonId, commitTournamentEdit } from "./calculations/tournament-edit-calculations.js?v=20261118-v1";
 import { KINKI_2026_EVENTS, planKinki2026Results, applyKinki2026Results } from './core/verified-kinki-import.js?v=20261130-jwc-review-v1';
 const quickInputStyles=document.createElement('link');quickInputStyles.rel='stylesheet';quickInputStyles.href='./styles/quick-input.css?v=20260908-quarter-session-v1';document.head.appendChild(quickInputStyles);
-if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261216-team-grid-v1').catch(error=>console.warn('Service worker registration failed',error));
+if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261220-mobile-viewport-v2').catch(error=>console.warn('Service worker registration failed',error));
 installOfflineSyncListeners();
 const nav=[['home','ホーム'],['players','選手'],['opponentTeams','対戦チーム'],['games','試合'],['stats','分析'],['team','チーム'],['settings','設定']];
 const navIcons={home:'home',players:'person',opponentTeams:'shield',games:'edit_note',stats:'bar_chart',team:'groups',settings:'settings'};
@@ -196,7 +196,7 @@ async function logout(){await signOut(auth);toast('ログアウトしました')
 let modalBackgroundScrollY=0;
 function lockModalBackground(){if(document.body.classList.contains('modal-open'))return;modalBackgroundScrollY=window.scrollY||window.pageYOffset||0;document.body.style.top=`-${modalBackgroundScrollY}px`;document.body.classList.add('modal-open');document.documentElement.classList.add('modal-open')}
 function unlockModalBackground(){if(!document.body.classList.contains('modal-open'))return;document.body.classList.remove('modal-open');document.documentElement.classList.remove('modal-open');document.body.style.top='';window.scrollTo(0,modalBackgroundScrollY)}
-function modal(html){lockModalBackground();document.body.classList.remove('bg-login','bg-input');document.body.classList.add(html.includes('<h2>ログイン</h2>')?'bg-login':'bg-input');$('#modalRoot').innerHTML=`<div class="modal"><div class="card">${html}</div></div>`} function closeModal(){document.body.classList.remove('bg-login','bg-input');$('#modalRoot').innerHTML='';unlockModalBackground()}
+function modal(html){blurModalEditor();lockModalBackground();document.body.classList.remove('bg-login','bg-input');document.body.classList.add(html.includes('<h2>ログイン</h2>')?'bg-login':'bg-input');$('#modalRoot').innerHTML=`<div class="modal"><div class="card">${html}</div></div>`} function closeModal(){blurModalEditor();document.body.classList.remove('bg-login','bg-input');$('#modalRoot').innerHTML='';unlockModalBackground()}
 function blurModalEditor(){const active=document.activeElement;if(active&&active!==document.body&&active.closest?.('#modalRoot')&&typeof active.blur==='function')active.blur()}
 function gameFormCloseButtonFromEvent(event,root){
   const direct=event.target?.closest?.('[data-game-form-close="1"]');if(direct&&root.contains(direct))return direct;
@@ -1599,6 +1599,8 @@ function gameForm(g={}){
     data.tournamentId = g.tournament === data.tournament ? (g.tournamentId || null) : null;
     if(scoreData.quarterScores)data.quarterScores=scoreData.quarterScores;
     if(!g.id)data.createdAt=serverTimestamp();
+    // Release the iOS keyboard before the asynchronous save and modal unlock.
+    blurModalEditor();
     await setDoc(doc(db,'games',id),data,{merge:true});
     if(shouldPromote){await saveSameDateOrdersForDate(oldDate,{excludeId:id});await saveSameDateOrdersForDate(newDate,{promotedGame:{id,...data}})}
     if(!g.id){const created={id,...data};if(!state.allGames.some(item=>item.id===id))state.allGames.push(created);refreshSeasonScope();toast('保存しました');participationForm(id,1,'',{newGameEntry:true})}else{const localGame=state.allGames.find(item=>item.id===id);if(localGame)Object.assign(localGame,data);const serverGame=serverGames.find(item=>item.id===id);if(serverGame)Object.assign(serverGame,data);refreshSeasonScope();closeModal();toast('保存しました');render()}

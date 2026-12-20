@@ -12,7 +12,6 @@ test('landscape-specific stylesheet does not change portrait or desktop', () => 
   const opening = css.indexOf(gate);
   assert.ok(opening >= 0, 'all layout rules are gated by landscape, touch and viewport size');
   assert.equal(css.slice(0, opening).replace(/\/\*[\s\S]*?\*\//g, '').trim(), '');
-  assert.match(index, /styles\/mobile-landscape-stats\.css\?v=20261215-landscape-layout-v3/);
   const stylesheet = index.match(/styles\/mobile-landscape-stats\.css\?v=[^"]+/)?.[0];
   assert.ok(stylesheet && worker.includes(`"./${stylesheet}"`));
   assert.ok(!css.includes('@media (orientation: portrait)'));
