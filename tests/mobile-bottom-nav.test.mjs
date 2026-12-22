@@ -34,10 +34,12 @@ test('score save and all modal closures release focus before removing the editor
 
 test('viewport recovery assets are versioned and included in offline shell', () => {
   const sw = readFileSync(new URL('../service-worker.js', import.meta.url), 'utf8');
-  for (const asset of ['styles/mobile-bottom-nav.css', 'js/ui/mobile-bottom-nav.js', 'js/app.js']) {
+  for (const asset of ['styles/mobile-bottom-nav.css', 'js/ui/mobile-bottom-nav.js']) {
     assert.ok(index.includes(asset + '?v=20261220-mobile-viewport-v3'));
     assert.ok(sw.includes(asset + '?v=20261220-mobile-viewport-v3'));
   }
+  const appAsset = index.match(/js\/app\.js\?v=[^"]+/)?.[0];
+  assert.ok(appAsset && sw.includes(appAsset));
 });
 
 test('finishing a quarter centers the score field inside the modal card only', () => {

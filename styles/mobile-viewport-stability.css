@@ -1,0 +1,38 @@
+/* Prevent accidental page zoom during touch entry and screen changes.
+ * The coarse-pointer condition also covers phones held sideways (> 800px).
+ * Keep the normal width=device-width viewport and allow intentional pinch zoom.
+ */
+@media screen and (max-width: 800px), screen and (pointer: coarse) {
+  html,
+  body {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+
+  /* Consecutive taps on stat, score and navigation controls must not be
+     interpreted as a double-tap zoom. Scrolling and pinch zoom remain usable. */
+  #modalRoot > .modal,
+  #modalRoot > .modal > .card,
+  button,
+  a,
+  [role="button"],
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  /* WebKit may zoom focused controls whose font is smaller than 16px.
+     Apply the same safe size in the main view and dynamically created forms,
+     including the short landscape stats layout and score entry. */
+  :is(#view, #modalRoot) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="hidden"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]), select, textarea) {
+    font-size: 16px !important;
+    max-width: 100%;
+  }
+
+  #modalRoot :is(#gOwn, #gOppScore, input[id^="qTeam"], input[id^="qOpp"]) {
+    font-size: 18px !important;
+    font-variant-numeric: tabular-nums;
+  }
+}
