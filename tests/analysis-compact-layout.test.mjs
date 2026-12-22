@@ -21,7 +21,9 @@ test('the pre-existing total playing time heading is shortened only on personal 
   const heading=app.match(/^function withPlayingTimeHeading\(.*$/m)[0],minText=app.match(/^function minText\(.*$/m)[0];
   const c=vm.createContext({visiblePlayingTime:()=>({registered:true,seconds:960,quarters:3}),formatClock});
   vm.runInContext(minText+'\n'+heading,c);
-  const aggregate=c.withPlayingTimeHeading('<div class="analysis-screen personal-analysis-screen"><div class="section-title">基本スタッツ（対象試合合計）</div></div>');
+  const aggregate=c.withPlayingTimeHeading('<div class="analysis-screen personal-analysis-screen"><div class="section-title">基本スタッツ</div></div>');
+  assert.match(aggregate,/<span>基本スタッツ<\/span>/);
+  assert.doesNotMatch(aggregate,/対象試合合計/);
   assert.match(aggregate,/総出場 3Q \/ 16:00/);
   assert.doesNotMatch(aggregate,/<br>/);
   const home=c.withPlayingTimeHeading('<div class="home-mobile"><div class="section-title">基本スタッツ</div></div>');

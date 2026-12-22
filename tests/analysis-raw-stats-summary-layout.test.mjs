@@ -22,7 +22,8 @@ assert.match(analysis, /const aggregate=analysisValuesForView\(items,p\?\.id\),r
 assert.match(fallbackAnalysis, /const aggregate=analysisValuesForView\(items,p\?\.id\),r=aggregate\.stats,per=aggregate\.per;let targetControl/);
 assert.match(app, /let analysisValueMode='total'/);
 assert.match(app, /if\(state\.statsMode==='game'\)return \{mode:'total',stats:sumStats\(items\),per:false,divisor:undefined\}/);
-assert.match(header, /'基本スタッツ（対象試合合計）'/);
+assert.match(header, /basicTitle=aggregate\?\.per\?[^;]*?:'基本スタッツ',basicHeading=/);
+assert.doesNotMatch(header, /対象試合合計/);
 assert.match(header, /\$\{analysisBasic\(r,false\)\}/);
 assert.match(header, /\$\{analysisBasic\(r,per,aggregate\?\.divisor\)\}/);
 assert.match(app, /return homeTotalPlayingTime\(gamesWithStats\(targetGames\(\),p\.id\),p\.id\)/);
