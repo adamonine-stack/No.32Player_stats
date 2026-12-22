@@ -11,6 +11,8 @@
 ## User decisions
 
 - Retain past agreed requirements and apply them to later changes.
+- Across mobile and PC views, keep healthy cloud-connection badges hidden. Show offline, pending, syncing, and sync-error statuses when needed; keep analysis alerts in its title flow.
+- Keep the mobile bottom navigation fixed at the viewport bottom; do not reposition it during touch scrolling or overscroll.
 - Preserve the existing application design, data, and behavior outside the requested scope.
 - The user has authorized completing requested application changes through testing and production publication without asking again for routine publication confirmation. Platform permissions still apply.
 - On 2026-11-17 the user stated the tournament registration change had already been published in Chat. Do not reimplement that change based only on an older request; inspect the latest main first.
