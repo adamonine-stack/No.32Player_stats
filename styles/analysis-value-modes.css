@@ -1,0 +1,51 @@
+/* Independent aggregate-value selector; keep the existing analysis filters and
+   all game/detail/home/team layouts unchanged. */
+.analysis-value-control {
+  margin: 12px 0 10px;
+  min-width: 0;
+}
+.analysis-value-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+.analysis-value-switch {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.analysis-value-switch > button {
+  min-width: 0;
+  min-height: 40px;
+  padding: 6px 3px;
+  border-radius: 6px;
+  border: 1px solid #3a3a3a;
+  background: #101010;
+  color: var(--txt);
+  font: 800 13px/1.2 "Noto Sans JP", system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+}
+.analysis-value-switch > button.active {
+  border-color: var(--purple);
+  background: rgba(182, 92, 255, .22);
+  color: #fff;
+}
+.analysis-value-switch > button:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+.analysis-value-coverage {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.analysis-value-warning { color: #ffb86c; }
+@media (min-width: 801px) {
+  .analysis-value-switch { max-width: 520px; }
+  .analysis-value-switch > button { font-size: 14px; }
+}

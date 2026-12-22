@@ -34,8 +34,9 @@ test('updated viewport protection is cached and published with matching versions
   assert.ok(asset);
   assert.ok(index.indexOf(asset[0]) > index.indexOf('styles/mobile-landscape-stats.css'));
   assert.ok(sw.includes(asset[0]));
-  assert.ok(sw.includes('r32-shell-' + asset[1]));
-  assert.ok(index.includes('js/app.js?v=' + asset[1]));
-  assert.ok(sw.includes('js/app.js?v=' + asset[1]));
-  assert.ok(app.includes('service-worker.js?v=' + asset[1]));
+  const release=index.match(/js\/app\.js\?v=([^"]+)/)?.[1];
+  assert.ok(release);
+  assert.ok(sw.includes('r32-shell-' + release));
+  assert.ok(sw.includes('js/app.js?v=' + release));
+  assert.ok(app.includes('service-worker.js?v=' + release));
 });

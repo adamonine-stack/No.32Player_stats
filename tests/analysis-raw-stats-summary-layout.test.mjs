@@ -17,12 +17,14 @@ const analysis = functionBody("function statsViewV2()", "function filterItems(")
 const fallbackAnalysis = functionBody("function statsView()", "function aggregationModeButtons(");
 const header = functionBody("function statsHead(", "function mobileGameAnalysis(");
 
-// Every analysis filter now displays actual totals, not normalized four-quarter averages.
-assert.match(analysis, /const r=sumStats\(items\),per=false,filter=/);
-assert.match(fallbackAnalysis, /const per=false;let targetControl/);
-assert.match(header, /const basicTitle='基本スタッツ（対象試合合計）'/);
+// Aggregate views default to actual totals; only the explicit conversion selector changes values.
+assert.match(analysis, /const aggregate=analysisValuesForView\(items,p\?\.id\),r=aggregate\.stats,per=aggregate\.per,filter=/);
+assert.match(fallbackAnalysis, /const aggregate=analysisValuesForView\(items,p\?\.id\),r=aggregate\.stats,per=aggregate\.per;let targetControl/);
+assert.match(app, /let analysisValueMode='total'/);
+assert.match(app, /if\(state\.statsMode==='game'\)return \{mode:'total',stats:sumStats\(items\),per:false,divisor:undefined\}/);
+assert.match(header, /'基本スタッツ（対象試合合計）'/);
 assert.match(header, /\$\{analysisBasic\(r,false\)\}/);
-assert.doesNotMatch(header, /基本スタッツ（1試合4Q換算）/);
+assert.match(header, /\$\{analysisBasic\(r,per,aggregate\?\.divisor\)\}/);
 assert.match(app, /return homeTotalPlayingTime\(gamesWithStats\(targetGames\(\),p\.id\),p\.id\)/);
 
 // Tournament date and count share one row, with the count right aligned.
