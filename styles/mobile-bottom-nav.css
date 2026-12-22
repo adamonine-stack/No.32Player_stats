@@ -3,6 +3,12 @@
  * dismissal / modal scroll-lock release. Desktop and pinch zoom are unchanged.
  */
 @media screen and (max-width: 800px) {
+  /* Stop the root rubber-band / pull-to-refresh from moving fixed chrome.
+     The normal document scroll and scroll restoration remain unchanged. */
+  html, body {
+    overscroll-behavior-y: none;
+  }
+
   @supports (overflow: clip) {
     html, body {
       overflow-x: clip !important;

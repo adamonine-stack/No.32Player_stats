@@ -7,8 +7,9 @@ const css = readFileSync(new URL('../styles/mobile-bottom-nav.css', import.meta.
 const picker = readFileSync(new URL('../js/ui/aggregation-target-picker.js', import.meta.url), 'utf8');
 
 test('mobile bottom navigation stays viewport fixed without changing desktop styling', () => {
-  assert.match(index, /styles\/mobile-bottom-nav\.css\?v=20261220-mobile-viewport-v3/);
+  assert.match(index, /styles\/mobile-bottom-nav\.css\?v=20261222-mobile-bottom-fixed-v4/);
   assert.match(css, /@media screen and \(max-width: 800px\)/);
+  assert.match(css, /overscroll-behavior-y: none/);
   assert.match(css, /overflow-x: clip !important/);
   assert.match(css, /body > #mobileNav\.tabbar\s*\{[\s\S]*position: fixed !important/);
   assert.match(css, /bottom: var\(--r32-mobile-bottom-offset, 0px\) !important/);
@@ -35,8 +36,8 @@ test('score save and all modal closures release focus before removing the editor
 test('viewport recovery assets are versioned and included in offline shell', () => {
   const sw = readFileSync(new URL('../service-worker.js', import.meta.url), 'utf8');
   for (const asset of ['styles/mobile-bottom-nav.css', 'js/ui/mobile-bottom-nav.js']) {
-    assert.ok(index.includes(asset + '?v=20261220-mobile-viewport-v3'));
-    assert.ok(sw.includes(asset + '?v=20261220-mobile-viewport-v3'));
+    assert.ok(index.includes(asset + '?v=20261222-mobile-bottom-fixed-v4'));
+    assert.ok(sw.includes(asset + '?v=20261222-mobile-bottom-fixed-v4'));
   }
   const appAsset = index.match(/js\/app\.js\?v=[^"]+/)?.[0];
   assert.ok(appAsset && sw.includes(appAsset));

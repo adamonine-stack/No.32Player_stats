@@ -14,7 +14,8 @@ export function installMobileBottomNav(win, doc) {
   const viewport = win.visualViewport;
   const mobile = win.matchMedia('(max-width: 800px)');
   const root = doc.documentElement;
-  let offset = 0, frame = 0, lateChecks = [];
+  let offset = 0, frame = 0, lateChecks = [], quietTimer = 0;
+  let touching = false, moving = false, recovering = false, finalCheckDue = false;
   let wasModalOpen = doc.body.classList.contains('modal-open');
 
   function setOffset(value) {
@@ -29,20 +30,47 @@ export function installMobileBottomNav(win, doc) {
     if (!mobile.matches || doc.body.classList.contains('modal-open') ||
         !viewport || Math.abs(viewport.scale - 1) > .01 || !nav.getClientRects().length) {
       setOffset(0);
+      if (finalCheckDue) { recovering = false; finalCheckDue = false; }
       return;
     }
+    // Never compensate for the visual viewport while Safari is scrolling,
+    // rubber-banding, or animating its browser chrome.
+    if (touching || moving) return;
     setOffset(correctedBottomOffset(offset, nav.getBoundingClientRect().bottom, viewport));
+    if (finalCheckDue) { recovering = false; finalCheckDue = false; }
   }
 
   function schedule() {
     if (!frame) frame = win.requestAnimationFrame(update);
   }
 
+  function waitForViewport() {
+    moving = true;
+    win.clearTimeout(quietTimer);
+    quietTimer = win.setTimeout(() => {
+      moving = false;
+      if (!touching && (recovering || offset !== 0)) schedule();
+    }, 180);
+  }
+
   function settle() {
-    // Keyboard/orientation animations on WebKit may finish well after focusout.
+    // Only modal/focus/orientation recovery may start a correction. Ordinary
+    // scroll and toolbar changes leave the native fixed position alone.
+    recovering = true;
+    finalCheckDue = false;
     lateChecks.forEach(id => win.clearTimeout(id));
-    lateChecks = [120, 400, 800].map(delay => win.setTimeout(schedule, delay));
-    schedule();
+    lateChecks = [120, 400, 800].map(delay => win.setTimeout(() => {
+      if (delay === 800) finalCheckDue = true;
+      if (!touching && !moving) schedule();
+    }, delay));
+    if (!touching && !moving) schedule();
+  }
+
+  // Scroll events extend the quiet period, but never initiate a correction.
+  function viewportMoved() {
+    // Record motion even before a modal closes so a late recovery cannot
+    // race against an ongoing scroll. CSS remains the source of truth.
+    waitForViewport();
   }
 
   new win.MutationObserver(() => {
@@ -53,15 +81,23 @@ export function installMobileBottomNav(win, doc) {
     settle();
   }).observe(doc.body, { attributes: true, attributeFilter: ['class'] });
 
-  viewport?.addEventListener('resize', schedule);
-  viewport?.addEventListener('scroll', schedule);
+  doc.addEventListener('touchstart', () => { touching = true; }, { passive: true, capture: true });
+  function touchEnded(event) {
+    touching = Boolean(event.touches?.length);
+    if (!touching) waitForViewport();
+  }
+  doc.addEventListener('touchend', touchEnded, { passive: true, capture: true });
+  doc.addEventListener('touchcancel', touchEnded, { passive: true, capture: true });
+  viewport?.addEventListener('resize', viewportMoved);
+  viewport?.addEventListener('scroll', viewportMoved);
+  win.addEventListener('scroll', viewportMoved, { passive: true });
   mobile.addEventListener('change', settle);
-  win.addEventListener('resize', schedule);
+  win.addEventListener('resize', viewportMoved);
   win.addEventListener('orientationchange', settle);
   win.addEventListener('pageshow', settle);
   doc.addEventListener('focusout', settle);
   nav.addEventListener('click', settle);
-  schedule();
+  settle();
 }
 
 if (typeof window !== 'undefined') installMobileBottomNav(window, document);

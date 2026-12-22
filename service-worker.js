@@ -1,10 +1,10 @@
-const CACHE_NAME = 'r32-shell-20261222-analysis-total-heading-v1';
+const CACHE_NAME = 'r32-shell-20261222-analysis-total-heading-v1-bottom-fixed-v4';
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.json",
   "./styles/mobile-landscape-stats.css?v=20261216-landscape-ft-rows-v1",
-  "./styles/mobile-bottom-nav.css?v=20261220-mobile-viewport-v3",
+  "./styles/mobile-bottom-nav.css?v=20261222-mobile-bottom-fixed-v4",
   "./styles/mobile-viewport-stability.css?v=20261222-mobile-scale-v1",
   "./styles/analysis-value-modes.css?v=20261222-analysis-player-switch-v1",
   "./js/calculations/analysis-value-calculations.js?v=20261222-analysis-values-v1",
@@ -71,7 +71,7 @@ const APP_SHELL = [
   "./js/ui/game-history-view-mode.js?v=20260830-category-colors-v1",
   "./js/ui/assist-history-selection.js?v=20260901-v1",
   "./js/app.js?v=20261222-analysis-total-heading-v1",
-  "./js/ui/mobile-bottom-nav.js?v=20261220-mobile-viewport-v3",
+  "./js/ui/mobile-bottom-nav.js?v=20261222-mobile-bottom-fixed-v4",
   "./js/calculations/sync-freshness.js?v=20261215-sync-v1",
   "./js/calculations/opponent-identity-repair.js",
   "./js/data/opponent-team-type-backfill.js",
