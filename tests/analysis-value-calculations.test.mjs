@@ -93,7 +93,7 @@ test('actual renderers use one denominator for counting stats, unchanged shootin
   const app=readFileSync(new URL('../js/app.js',import.meta.url),'utf8');
   const readFunction=name=>{const start=app.indexOf('function '+name+'(');assert.ok(start>=0);const end=app.indexOf('\nfunction ',start+1);return app.slice(start,end)};
   const c=vm.createContext({derived,num,one,pct,formatClock,ANALYSIS_VALUE_MODES,buildAnalysisValues,sumStats,
-    state:{tab:'stats',statsMode:'all'},targetGames:()=>[g],isMobileView:()=>true,analysisValueMode:'per8min'});
+    state:{tab:'stats',statsMode:'all'},targetGames:()=>[g],isMobileView:()=>true,analysisValueMode:'per8min',escapeHtml:String});
   for(const name of ['statVal','analysisBasic','analysisShots','analysisBreak','analysisToBreakdown','analysisBreakdowns','analysisValueControl','analysisValuesForView'])vm.runInContext(readFunction(name),c);
   const v=calculate('per8min');
   assert.match(c.analysisBasic(v.stats,true,v.divisor),/PTS（ポイント）<\/span><b>5\.5<\/b>/);
@@ -106,6 +106,12 @@ test('actual renderers use one denominator for counting stats, unchanged shootin
   const controls=c.analysisValueControl(v);
   assert.match(controls,/data-analysis-value-mode="per8min" aria-pressed="true"/);
   assert.equal((controls.match(/aria-pressed="true"/g)||[]).length,1);
+  assert.doesNotMatch(controls,/換算対象|analysis-value-coverage|<p|<br|スタッツ表示/);
+  const partial=c.analysisValueControl({...v,excludedGames:1,excludedQuarters:2});
+  assert.match(partial,/aria-label="8分あたり：出場情報不足等で1試合、2Qを除外"/);
+  assert.match(partial,/analysis-value-marker/);
+  assert.doesNotMatch(partial,/<p|<br|換算対象/);
+  assert.match(c.analysisValueControl({...v,divisor:null}),/出場情報が不足しているため換算できません/);
   assert.equal(c.analysisValuesForView(stats,'p').divisor,2);
   c.state.statsMode='game';
   assert.equal(c.analysisValuesForView(stats,'p').per,false);
