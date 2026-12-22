@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r32-shell-20261222-sync-alerts-only-v1';
+const CACHE_NAME = 'r32-shell-20261222-home-player-direct-v1';
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -34,7 +34,7 @@ const APP_SHELL = [
   "./icons/icon-512.png",
   "./icons/icon.svg",
   "./styles/aggregation-filters.css?v=20260727-game-opponent-meta",
-  "./styles/app.css?v=20261102-analysis-date-inline-v2",
+  "./styles/app.css?v=20261222-home-player-direct-v1",
   "./styles/detail-stats-actions.css?v=20260821-game-edit-v1",
   "./styles/foul-layout-safe.css?v=20260823-safe-v1",
   "./styles/game-form-ios-focus.css?v=20260807-game-form-ios-focus-v1",
@@ -70,7 +70,7 @@ const APP_SHELL = [
   "./js/ui/mobile-modal-viewport-fit.js?v=20260912-mobile-only-v1",
   "./js/ui/game-history-view-mode.js?v=20260830-category-colors-v1",
   "./js/ui/assist-history-selection.js?v=20260901-v1",
-  "./js/app.js?v=20261222-sync-alerts-only-v1",
+  "./js/app.js?v=20261222-home-player-direct-v1",
   "./js/ui/mobile-bottom-nav.js?v=20261222-mobile-bottom-fixed-v4",
   "./js/calculations/sync-freshness.js?v=20261215-sync-v1",
   "./js/calculations/opponent-identity-repair.js",
