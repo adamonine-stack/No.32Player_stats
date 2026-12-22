@@ -71,7 +71,7 @@ import { buildStandaloneTournament, findDuplicateStandaloneTournament } from "./
 import { tournamentSeasonId, commitTournamentEdit } from "./calculations/tournament-edit-calculations.js?v=20261118-v1";
 import { KINKI_2026_EVENTS, planKinki2026Results, applyKinki2026Results } from './core/verified-kinki-import.js?v=20261130-jwc-review-v1';
 const quickInputStyles=document.createElement('link');quickInputStyles.rel='stylesheet';quickInputStyles.href='./styles/quick-input.css?v=20260908-quarter-session-v1';document.head.appendChild(quickInputStyles);
-if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261222-analysis-total-heading-v1').catch(error=>console.warn('Service worker registration failed',error));
+if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261222-sync-alerts-only-v1').catch(error=>console.warn('Service worker registration failed',error));
 installOfflineSyncListeners();
 const nav=[['home','ホーム'],['players','選手'],['opponentTeams','対戦チーム'],['games','試合'],['stats','分析'],['team','チーム'],['settings','設定']];
 const navIcons={home:'home',players:'person',opponentTeams:'shield',games:'edit_note',stats:'bar_chart',team:'groups',settings:'settings'};
@@ -172,15 +172,13 @@ function bindPendingManagerAction(button,action){
   button.addEventListener('click',invoke);
 }
 function updateSyncStatusIndicators(ids=['cloudStatus','syncStatus','analysisSyncStatus']){
-  const pending=latestSyncStatus.pending,stateName=latestSyncStatus.state||'idle',offline=latestSyncStatus.online===false||stateName==='offline',label=offline?`オフライン${pending?`・未同期 ${pending}件`:''}`:stateName==='syncing'?`同期中・残り ${pending}件`:stateName==='error'?`同期エラー・未同期 ${pending}件`:pending?`未同期 ${pending}件`:'クラウド接続済み';
+  const pending=Number(latestSyncStatus.pending)||0,stateName=latestSyncStatus.state||'idle',offline=latestSyncStatus.online===false||stateName==='offline',exceptional=offline||pending>0||stateName==='syncing'||stateName==='error',label=offline?`オフライン${pending?`・未同期 ${pending}件`:''}`:stateName==='syncing'?`同期中・残り ${pending}件`:stateName==='error'?`同期エラー・未同期 ${pending}件`:pending?`未同期 ${pending}件`:'';
   for(const id of ids){
     const element=$('#'+id);if(!element)continue;
-    element.textContent=label;element.dataset.syncState=offline?'offline':stateName;element.title=pending?'タップして未同期内容を確認':'同期済み';
-    if(id==='analysisSyncStatus'){
-      element.hidden=!(offline||pending||stateName==='syncing'||stateName==='error');
-      if(pending&&!offline&&!['syncing','error'].includes(stateName))element.dataset.syncState='pending';
-      element.title=pending?'タップして未同期内容を確認':'タップして同期を確認';
-    }
+    element.hidden=!exceptional;
+    element.textContent=label;
+    element.dataset.syncState=offline?'offline':stateName==='syncing'||stateName==='error'?stateName:pending?'pending':stateName;
+    element.title=pending?'タップして未同期内容を確認':exceptional?'タップして同期を確認':'';
   }
 }
 function renderSyncStatus(detail={}){latestSyncStatus={...latestSyncStatus,...detail,pending:Number(detail.pending)||0};updateSyncStatusIndicators();updateGameBulkSyncAction();updatePendingManagerProgress()}

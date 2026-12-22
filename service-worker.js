@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r32-shell-20261222-analysis-total-heading-v1-bottom-fixed-v4';
+const CACHE_NAME = 'r32-shell-20261222-sync-alerts-only-v1';
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -44,7 +44,7 @@ const APP_SHELL = [
   "./styles/mobile-list-title-unified.css?v=20260819-nav-title-icons-v2",
   "./styles/mobile-modal-viewport-fit.css?v=20260818-shot-entry-original-court-v3",
   "./styles/mobile-page-position.css?v=20260819-iphone-safe-top-v2",
-  "./styles/offline-status.css?v=20260923-pending-resync-v2",
+  "./styles/offline-status.css?v=20261222-sync-alerts-only-v1",
   "./styles/opponent-teams.css?v=20261029-rosters-v1",
   "./styles/participation.css?v=20260824-compact-sub-time-v3",
   "./styles/pc-optimization.css?v=20260819-pc-layout-v1",
@@ -70,7 +70,7 @@ const APP_SHELL = [
   "./js/ui/mobile-modal-viewport-fit.js?v=20260912-mobile-only-v1",
   "./js/ui/game-history-view-mode.js?v=20260830-category-colors-v1",
   "./js/ui/assist-history-selection.js?v=20260901-v1",
-  "./js/app.js?v=20261222-analysis-total-heading-v1",
+  "./js/app.js?v=20261222-sync-alerts-only-v1",
   "./js/ui/mobile-bottom-nav.js?v=20261222-mobile-bottom-fixed-v4",
   "./js/calculations/sync-freshness.js?v=20261215-sync-v1",
   "./js/calculations/opponent-identity-repair.js",

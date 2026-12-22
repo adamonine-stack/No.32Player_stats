@@ -56,13 +56,15 @@ test('changing player keeps the filters and mode, renders updated stats and rean
   assert.equal(renderCount,1);
 });
 
-test('analysis hides the floating sync status only on this tab and exposes actionable exceptional statuses in flow',()=>{
+test('all views hide healthy sync status and analysis exposes actionable exceptional statuses in flow',()=>{
   const inline={dataset:{},hidden:true},floating={dataset:{}},desktop={dataset:{}};
   const c=vm.createContext({latestSyncStatus:{state:'idle',pending:0,online:true},$:selector=>({'#analysisSyncStatus':inline,'#syncStatus':floating,'#cloudStatus':desktop}[selector])});
   vm.runInContext(fn('updateSyncStatusIndicators'),c);
   c.updateSyncStatusIndicators();
-  assert.equal(inline.hidden,true);
-  assert.equal(floating.textContent,'クラウド接続済み');
+  for(const element of [inline,floating,desktop]){
+    assert.equal(element.hidden,true);
+    assert.equal(element.textContent,'');
+  }
   for(const [status,label,kind] of [
     [{state:'idle',pending:2,online:true},'未同期 2件','pending'],
     [{state:'offline',pending:0,online:false},'オフライン','offline'],
@@ -70,14 +72,26 @@ test('analysis hides the floating sync status only on this tab and exposes actio
     [{state:'syncing',pending:1,online:true},'同期中・残り 1件','syncing'],
   ]){
     c.latestSyncStatus=status;c.updateSyncStatusIndicators();
-    assert.equal(inline.hidden,false);
-    assert.equal(inline.textContent,label);
-    assert.equal(inline.dataset.syncState,kind);
-    assert.equal(floating.textContent,label);
+    for(const element of [inline,floating,desktop]){
+      assert.equal(element.hidden,false);
+      assert.equal(element.textContent,label);
+      assert.equal(element.dataset.syncState,kind);
+    }
   }
-  c.latestSyncStatus={state:'idle',pending:0,online:true};
-  c.updateSyncStatusIndicators();
-  assert.equal(inline.hidden,true);
+  for(const state of ['idle','synced']){
+    c.latestSyncStatus={state,pending:0,online:true};
+    c.updateSyncStatusIndicators();
+    for(const element of [inline,floating,desktop]){
+      assert.equal(element.hidden,true);
+      assert.equal(element.textContent,'');
+    }
+  }
+  const index=read('index.html'), globalCss=read('styles/offline-status.css'),sw=read('service-worker.js');
+  assert.match(index,/id="cloudStatus" hidden/);
+  assert.match(index,/id="syncStatus" hidden/);
+  assert.match(globalCss,/#cloudStatus\[hidden\],\s*#syncStatus\[hidden\],\s*#analysisSyncStatus\[hidden\]\s*\{\s*display: none !important/);
+  const asset=index.match(/styles\/offline-status\.css\?v=[^"]+/)?.[0];
+  assert.ok(asset&&sw.includes(asset));
   assert.match(app,/classList\.toggle\('personal-analysis-active',state\.tab==='stats'\)/);
   assert.match(app,/analysisSync\.onclick=\(\)=>latestSyncStatus\.pending\?openPendingOperationManager\(\):synchronizeOfflineOperations\(\)/);
   assert.match(css,/body\.personal-analysis-active > #syncStatus\s*\{\s*display: none !important/);

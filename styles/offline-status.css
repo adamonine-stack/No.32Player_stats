@@ -85,3 +85,16 @@
   cursor:wait;
 }
 #pendingManagerLiveStatus{min-width:0}
+
+/* Normal connections have no badge on any view. Explicitly override the
+   mobile display:block and desktop pill display:inline-flex rules. */
+#cloudStatus[hidden],
+#syncStatus[hidden],
+#analysisSyncStatus[hidden] {
+  display: none !important;
+}
+
+/* Retain the existing right-aligned admin/login button when the pill is hidden. */
+.topline #pcLoginBtn {
+  margin-left: auto;
+}
