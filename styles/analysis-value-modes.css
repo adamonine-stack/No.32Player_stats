@@ -190,3 +190,74 @@
     padding-block: 0 !important;
   }
 }
+
+/* Keep the selected player's identity next to the figures being compared. */
+.personal-analysis-screen .analysis-result-controls,
+.personal-analysis-screen .analysis-result-player {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.personal-analysis-screen .analysis-result-player {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 4px;
+  color: var(--txt);
+  font-size: 13px;
+  font-weight: 800;
+}
+.personal-analysis-screen .analysis-result-player select {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  margin: 0;
+  padding: 3px 8px;
+  border: 1px solid #3a3a3a;
+  border-radius: 6px;
+  background: #101010;
+  color: var(--txt);
+  font-size: 16px;
+  font-weight: 700;
+}
+.personal-analysis-screen .analysis-result-player select:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 2px;
+}
+
+/* Healthy connections need no badge in analysis. Exceptional states are
+   accessible in the title, in normal document flow, instead of over stats. */
+body.personal-analysis-active > #syncStatus {
+  display: none !important;
+}
+.personal-analysis-screen .analysis-title {
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 4px;
+}
+.personal-analysis-screen .analysis-sync-status {
+  position: static;
+  max-width: 100%;
+  margin-left: auto;
+  padding: 5px 8px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 6px;
+  background: #78350f;
+  color: #fef3c7;
+  font: 700 11px/1.3 "Noto Sans JP", system-ui, sans-serif;
+  white-space: normal;
+}
+.personal-analysis-screen .analysis-sync-status[hidden] {
+  display: none !important;
+}
+.personal-analysis-screen .analysis-sync-status[data-sync-state="offline"] {
+  background: #7c2d12;
+  color: #ffedd5;
+}
+.personal-analysis-screen .analysis-sync-status[data-sync-state="syncing"] {
+  background: #1e3a8a;
+  color: #dbeafe;
+}
+@media (min-width: 801px) {
+  .personal-analysis-screen .analysis-result-player { max-width: 520px; }
+}

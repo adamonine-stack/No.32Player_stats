@@ -120,7 +120,7 @@ test('actual renderers use one denominator for counting stats, unchanged shootin
 test('selector and assets are scoped to the analysis summary and matching application release',()=>{
   const app=readFileSync(new URL('../js/app.js',import.meta.url),'utf8'),html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),sw=readFileSync(new URL('../service-worker.js',import.meta.url),'utf8'),css=readFileSync(new URL('../styles/analysis-value-modes.css',import.meta.url),'utf8');
   assert.match(app,/if\(tab==='stats'\)analysisValueMode='total'/);
-  assert.match(app,/\$\{list\}\$\{analysisValueControl\(aggregate\)\}/);
+  assert.match(app,/\$\{list\}<div class="analysis-result-controls">\$\{analysisResultPlayerSelect\(p\)\}\$\{analysisValueControl\(aggregate\)\}/);
   assert.match(app,/analysisValueMode=mode;renderAndPreserveScroll\(\)/);
   assert.match(css,/grid-template-columns: repeat\(4, minmax\(0, 1fr\)\)/);
   const style=html.match(/styles\/analysis-value-modes\.css\?v=[^"]+/)?.[0],module=app.match(/calculations\/analysis-value-calculations\.js\?v=[^']+/)?.[0];
