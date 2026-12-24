@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r32-shell-20261224-settings-cleanup-v1';
+const CACHE_NAME = 'r32-shell-20261224-analysis-target-position-v1';
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -57,6 +57,7 @@ const APP_SHELL = [
   "./styles/team-game-periods.css?v=20260811-v2",
   "./styles/persistent-action-bars.css?v=20260914-game-close-overlay-v2",
   "./styles/aggregation-target-picker.css?v=20261025-v2",
+  "./js/ui/aggregation-target-picker.js?v=20261224-analysis-target-position-v1",
   "./js/ui/shot-interactions.js?v=20260912-pc-native-click-v1",
   "./js/ui/shot-selected-area-highlight.js?v=20260824-smooth-boundaries-v2",
   "./js/ui/shot-analysis-close-fix.js?v=20260807-shot-analysis-close-v1",
@@ -69,7 +70,7 @@ const APP_SHELL = [
   "./js/ui/mobile-modal-viewport-fit.js?v=20260912-mobile-only-v1",
   "./js/ui/game-history-view-mode.js?v=20261224-history-select-v1",
   "./js/ui/assist-history-selection.js?v=20261224-history-select-v1",
-  "./js/app.js?v=20261224-settings-cleanup-v1",
+  "./js/app.js?v=20261224-analysis-target-position-v1",
   "./js/calculations/assist-play-calculations.js?v=20261224-history-select-v1",
   "./js/core/assist-play-store.js?v=20261224-history-select-v1",
   "./js/ui/detail-stats-actions.js?v=20261224-team-game-detail-v1",

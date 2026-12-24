@@ -6,7 +6,7 @@ import { opponentIdentityRepairs, projectRecoveredOpponentTeams, recoveredOppone
 import { getDocsFromServer, runTransaction, writeBatch } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js';
 import { OPPONENT_GRADES, normalizeOpponentPlayers, opponentPlayers, validateOpponentPlayers } from './calculations/opponent-roster.js?v=20261029-v1';
 import { ensurePhotoRosterImport } from './data/opponent-roster-import.js?v=20261029-v1';
-import { targetPickerHtml, bindTargetPickers } from './ui/aggregation-target-picker.js?v=20261025-v2';
+import { targetPickerHtml, bindTargetPickers } from './ui/aggregation-target-picker.js?v=20261224-analysis-target-position-v1';
 import { collectTeamAnalysisShots } from './calculations/team-shot-list-calculations.js?v=20261018-history-order-v2';
 import { hasShotPoint, shotDescription, courtShotListHtml, shotHighlightSvg } from './ui/court-shot-list.js?v=20261018-individual-list-v1';
 import { loadNormalStats,assertNormalStatsOnline } from './core/normal-stats-store.js?v=20260908-quarter-session-v2';
@@ -71,7 +71,7 @@ import { buildStandaloneTournament, findDuplicateStandaloneTournament } from "./
 import { tournamentSeasonId, commitTournamentEdit } from "./calculations/tournament-edit-calculations.js?v=20261118-v1";
 import { KINKI_2026_EVENTS, planKinki2026Results, applyKinki2026Results } from './core/verified-kinki-import.js?v=20261130-jwc-review-v1';
 const quickInputStyles=document.createElement('link');quickInputStyles.rel='stylesheet';quickInputStyles.href='./styles/quick-input.css?v=20260908-quarter-session-v1';document.head.appendChild(quickInputStyles);
-if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261224-settings-cleanup-v1').catch(error=>console.warn('Service worker registration failed',error));
+if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261224-analysis-target-position-v1').catch(error=>console.warn('Service worker registration failed',error));
 installOfflineSyncListeners();
 const nav=[['home','ホーム'],['players','選手'],['opponentTeams','対戦チーム'],['games','試合'],['stats','分析'],['team','チーム'],['settings','設定']];
 const navIcons={home:'home',players:'person',opponentTeams:'shield',games:'edit_note',stats:'bar_chart',team:'groups',settings:'settings'};

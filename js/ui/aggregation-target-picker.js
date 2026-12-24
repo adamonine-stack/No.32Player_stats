@@ -61,7 +61,19 @@ export function bindTargetPickers(gamesByPrefix) {
       page.querySelector('[data-target-back]').onclick=()=>close();
       page.querySelector('[data-target-reset]').onclick=()=>{search.value='';month.value='';update()};
       results.onclick=event=>{const button=event.target.closest('[data-target-value]');if(!button)return;select.value=button.dataset.targetValue;close();select.dispatchEvent(new Event('change',{bubbles:true}))};
-      update();window.scrollTo(0,0);page.querySelector('[data-target-back]').focus({preventScroll:true});
+      update();
+      // Reopen analysis game selection at the currently selected game, not
+      // the newest game. Keep the full list and existing search/reset behavior.
+      const selected=select.id==='statTarget'&&mode==='game'
+        ? results.querySelector('[data-target-value][aria-pressed="true"]')
+        : null;
+      if(selected){
+        selected.focus({preventScroll:true});
+        selected.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+      }else{
+        window.scrollTo(0,0);
+        page.querySelector('[data-target-back]').focus({preventScroll:true});
+      }
     };
   });
 }
