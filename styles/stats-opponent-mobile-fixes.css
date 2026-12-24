@@ -36,3 +36,33 @@
 @media(max-width:600px){.game-history-row{grid-template-columns:38px 46px minmax(0,1fr)}.game-history-actions{grid-column:2/4;display:flex;justify-content:flex-end;gap:6px}.game-history-readonly .game-history-row{grid-template-columns:46px minmax(0,1fr)}.game-history-mode-toggle{margin-left:auto}}
 .game-history-action{display:grid;gap:7px;min-width:0}.game-history-action.dragging .game-history-row{opacity:.62;outline:2px solid var(--accent,#ff8a00)}.game-history-action .game-history-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;max-width:240px}
 .assist-history-selection-head{position:sticky;top:-1px;z-index:4;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:4px 0 10px;background:var(--card,#151515)}.assist-history-selection-head h2{margin:0 0 4px}.assist-history-source{position:sticky;top:70px;z-index:3;display:flex;gap:8px;align-items:center;padding:9px 11px;border:1px solid rgba(255,152,0,.55);border-radius:9px;background:#21180e}.assist-history-source small{color:#ffb04a}.assist-history-selection-list .game-history-row{grid-template-columns:46px minmax(0,1fr);cursor:default}.assist-history-selection-list .assist-history-selectable .game-history-row{cursor:pointer;border-color:#ff9800;box-shadow:inset 3px 0 #ff9800;background:rgba(255,152,0,.1)}.assist-history-selection-list .assist-history-selectable .game-history-row::after{content:'選択';color:#ffb04a;font-size:12px;font-weight:800}.assist-history-selection-list .assist-history-disabled{opacity:.42}.assist-history-selection-list .assist-history-disabled .game-history-row{pointer-events:none}.assist-history-selection-list .saving{opacity:.55;pointer-events:none}
+
+/* A single persistent history toolbar replaces per-row edit-mode controls. */
+#modalRoot .game-history-modal .participation-head { display:block; }
+.history-head-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.history-head-top h2 { margin:0; }
+.history-head-top .sub { margin:3px 0; }
+.history-toolbar { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-top:9px; }
+.history-toolbar .btn { min-width:0; min-height:40px; padding:8px 5px; white-space:nowrap; }
+.history-toolbar .btn:disabled { opacity:.35; cursor:not-allowed; }
+.history-toolbar [data-history-add][aria-pressed="true"] { border-color:#ff9800!important; color:#ffb04a!important; }
+.history-selection-status { margin:6px 0 0!important; min-height:1.2em; font-size:12px; }
+.game-history-selectable .game-history-row { grid-template-columns:40px minmax(0,1fr); gap:6px; padding:5px 6px; }
+.history-main-select { display:grid; grid-template-columns:48px minmax(0,1fr); gap:9px; align-items:center; min-width:0; padding:8px 5px; text-align:left; color:inherit; border:1px solid transparent; border-radius:7px; background:transparent; font:inherit; }
+button.history-main-select { cursor:pointer; touch-action:manipulation; }
+.history-main-select.selected { background:rgba(138,43,226,.26)!important; border-color:#b65cff!important; box-shadow:inset 3px 0 #b65cff; }
+.game-history-drag { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:none; }
+.game-history-action.history-hold .game-history-drag { border-color:#ff9800; color:#ffb04a; }
+.game-history-action.dragging .game-history-drag { cursor:grabbing; color:#ffb04a; }
+.game-history-insert[hidden] { display:none!important; }
+.history-inserting .game-history-row { opacity:.68; }
+.history-inserting .game-history-insert { min-height:40px; width:100%; }
+.game-history-readonly .game-history-row,.assist-history-selection-list .game-history-row { grid-template-columns:minmax(0,1fr); }
+.game-history-readonly .history-main-select,.assist-history-selection-list .history-main-select { padding:0; }
+/* Preserve the action colour cues with the new selection-based layout. */
+.game-history-selectable .history-tone-shot2{--history-tone:#42a5f5}.game-history-selectable .history-tone-shot3{--history-tone:#7e57c2}.game-history-selectable .history-tone-ft{--history-tone:#26a69a}.game-history-selectable .history-tone-ast{--history-tone:#64b5f6}.game-history-selectable .history-tone-reb{--history-tone:#4dd0e1}.game-history-selectable .history-tone-stl{--history-tone:#ce93d8}.game-history-selectable .history-tone-blk{--history-tone:#9fa8da}.game-history-selectable .history-tone-to{--history-tone:#ffb74d}.game-history-selectable .history-tone-foul{--history-tone:#ef5350}.game-history-selectable .history-tone-fouled{--history-tone:#ffd54f}.game-history-selectable .history-tone-sub{--history-tone:#90a4ae}
+.game-history-selectable .game-history-row { border-left:3px solid var(--history-tone,#666); }
+.game-history-selectable .game-history-meta { color:var(--history-tone,#bbb); }
+.game-history-selectable .game-history-shot-made { color:#58d68d; }.game-history-selectable .game-history-shot-miss { color:#ff6b6b; }
+.game-history-selectable .game-history-category-detail { color:var(--history-tone,inherit); }
+@media(max-width:600px){.history-main-select{grid-template-columns:42px minmax(0,1fr);gap:5px}.history-toolbar .btn{font-size:13px!important}}

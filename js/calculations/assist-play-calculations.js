@@ -6,6 +6,7 @@ import { detailedShotTotals, shotReceivedFoulCount } from './shot-calculations.j
 export const isAssistEvent = item => item?.type === 'stat' && item.statKey === 'ast';
 export const isMadeEvent = item => item?.type === 'shot' ? item.result === 'made' : ['twoPm','threePm'].includes(item?.statKey);
 const sameQuarter = (a,b) => Number(a.quarter || 0) === Number(b.quarter || 0);
+export const HISTORY_EDIT_STAT_LABELS=Object.freeze({ast:'AST',or:'REB：OR',dr:'REB：DR',passCut:'STL：パスカット',dribbleCut:'STL：ドリブルカット',stealOther:'STL：その他',blk:'BLK',passMiss:'TO：パスミス',dribbleMiss:'TO：ドリブルミス',catchMiss:'TO：キャッチミス',violation:'TO：バイオレーション',otherTo:'TO：その他',pf:'FOUL',fouled:'被FOUL'});
 export function nearbyMadeShots(history, assist) {
   const index = history.findIndex(item => item.eventId === assist.eventId);
   return history.map((item,i) => ({item,distance:Math.abs(i-index)}))
@@ -147,6 +148,28 @@ export function planAssistMutation(originalGame, originalStats, players, action)
     if(!action.assistPlayerId)return {game,stats:stats.filter(s=>changed.has(s.id)),addedIds};
   } else if(action.kind==='unlink') {
     unlink(resolve(action.eventId));return {game,stats:stats.filter(s=>changed.has(s.id)),addedIds};
+  } else if(action.kind==='editStatEvent') {
+    const ref=resolve(action.eventId),item=ref.item,oldKey=item.type==='foul'?'pf':item.type==='foulReceived'?'fouled':item.statKey;
+    if(!['stat','foul','foulReceived'].includes(item.type)||!ref.record)throw new Error('選択した履歴は個別の編集画面で修正してください。');
+    const editable=Object.hasOwn(HISTORY_EDIT_STAT_LABELS,oldKey),nextKey=action.statKey,playerId=action.playerId;
+    if(editable?!Object.hasOwn(HISTORY_EDIT_STAT_LABELS,nextKey):(nextKey!==oldKey||playerId!==item.playerId))throw new Error('このアクションの変更内容を確認してください。');
+    const player=players.find(p=>p.id===playerId);if(!player&&playerId!==item.playerId)throw new Error('選手を確認してください。');
+    const remainingSeconds=action.remainingSeconds===''||action.remainingSeconds==null?null:Number(action.remainingSeconds);
+    if(remainingSeconds!==null&&(!Number.isInteger(remainingSeconds)||remainingSeconds<0||remainingSeconds>quarterDurationSeconds(game)))throw new Error('残り時間を確認してください。');
+    if(oldKey!==nextKey||item.playerId!==playerId){
+      const previous=sourceFor(item.playerId,item.quarter),next=sourceFor(playerId,item.quarter);
+      if(Number(previous.source[oldKey]||0)<1)throw new Error('対象のスタッツが変更されています。履歴を開き直してください。');
+      if(item.shotEventId||item.assistEventId){
+        const partner=item.shotEventId&&oldKey==='ast'&&nextKey==='ast'?history().find(e=>e.eventId===item.shotEventId):null;
+        if(partner&&partner.playerId!==playerId){const shot=resolve(partner.eventId);shot.record.assistPlayerId=playerId;touch(shot)}else unlink(ref);
+      }
+      previous.source[oldKey]=Number(previous.source[oldKey]||0)-1;next.source[nextKey]=Number(next.source[nextKey]||0)+1;
+      changed.add(previous.stat.id);changed.add(next.stat.id);
+    }
+    // Keep the original history ID and its existing sequence/override. Never
+    // decrement an aggregate by deleting an arbitrary last action.
+    Object.assign(ref.record,{playerId,playerNumber:String(player?.number??item.playerNumber??''),playerName:player?.name??item.playerName??'',statKey:nextKey,type:nextKey==='pf'?'foul':nextKey==='fouled'?'foulReceived':'stat',remainingSeconds});
+    return {game,stats:stats.filter(s=>changed.has(s.id)),addedIds};
   } else if(action.kind==='delete') {
     const found=history().find(item=>item.eventId===action.eventId);if(!found)return {game,stats:[],addedIds};const ref=resolve(action.eventId);deleteLinkedAssist(ref);unlink(ref);
     if(ref.item.sourceKind==='shot') {const {source}=sourceFor(ref.item.playerId,ref.item.quarter);replaceShots(ref.item.playerId,ref.item.quarter,source.shots.filter(s=>s.id!==ref.item.sourceId))}

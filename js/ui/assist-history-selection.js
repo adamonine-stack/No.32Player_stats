@@ -50,6 +50,7 @@
     card.classList.add('game-history-modal','assist-history-selection-modal');
     card.innerHTML=`<div class="assist-history-selection-head"><div><h2>履歴からシュートを選択</h2><p class="sub">${esc(sourceLabel)} に関連付けるMadeシュートを、試合履歴から選択してください。</p></div><button type="button" class="btn ghost" id="assistHistorySelectBack">戻る</button></div><div class="assist-history-source"><small>関連付け元</small><b>${esc(sourceLabel)}</b></div><div class="game-history-list assist-history-selection-list">${historySnapshot}</div>`;
     card.querySelectorAll('[data-history-insert],.game-history-drag,.game-history-actions').forEach(el=>el.remove());
+    card.querySelectorAll('button.history-main-select').forEach(button=>{const content=document.createElement('div');content.className='history-main-select';content.innerHTML=button.innerHTML;button.replaceWith(content)});
     card.querySelectorAll('[data-history-action-id]').forEach(action=>{
       const ids=eventIds(action);
       const id=ids.find(value=>candidates.has(value))||(candidates.has(action.dataset.historyActionId)?action.dataset.historyActionId:'');

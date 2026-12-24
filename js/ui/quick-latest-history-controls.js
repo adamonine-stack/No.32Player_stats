@@ -33,8 +33,9 @@
     openAll.click();
     const row=[...document.querySelectorAll('#gameHistoryList [data-history-event-id]')]
       .find(element=>element.dataset.historyEventId===eventId);
-    const fullEdit=row?.querySelector('[data-history-edit]');
-    if(fullEdit)fullEdit.click();
+    const select=row?.querySelector('[data-history-select]');
+    const fullEdit=document.querySelector('#modalRoot .history-toolbar [data-history-edit]');
+    if(select&&fullEdit){select.click();if(!fullEdit.disabled)fullEdit.click();}
     else window.openGameHistory?.(latest.dataset.gameId||'');
   },true);
 })();

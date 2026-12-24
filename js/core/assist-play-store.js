@@ -1,7 +1,7 @@
 import { assertStatsBaseline } from './normal-stats-guard.js';
 import { runTransaction } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js';
 import { db,doc,serverTimestamp } from './firebase.js?v=20260901-scoped-reads-v1';
-import { planAssistMutation } from '../calculations/assist-play-calculations.js?v=20261216-assist-delete-v1';
+import { planAssistMutation } from '../calculations/assist-play-calculations.js?v=20261224-history-select-v1';
 import { buildGameHistory,historyInsertionOverrides } from '../calculations/game-event-calculations.js?v=20261216-team-events-v1';
 
 function clean(value) {

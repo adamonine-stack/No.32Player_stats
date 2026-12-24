@@ -1,5 +1,5 @@
 import { db, doc, getDoc, setDoc, serverTimestamp } from './firebase.js?v=20260901-scoped-reads-v1';
-import { commitAssistMutation } from './assist-play-store.js?v=20261216-assist-delete-v1';
+import { commitAssistMutation } from './assist-play-store.js?v=20261224-history-select-v1';
 import { commitQuickFreeThrowMutation, commitQuickStatMutation } from './quick-history-store.js?v=20260908-quarter-session-v2';
 import { commitQuarterOperation } from './quarter-session-store.js?v=20260916-history-rebase-v1';
 import { sessionScope } from './quarter-session-model.js?v=20260916-history-rebase-v1';
