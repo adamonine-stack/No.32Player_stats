@@ -6,7 +6,7 @@ const app = await readFile(new URL('../js/app.js', import.meta.url), 'utf8');
 const css = await readFile(new URL('../styles/persistent-action-bars.css', import.meta.url), 'utf8');
 
 function gameFormBlock() {
-  const start = app.indexOf('function gameForm(g={})');
+  const start = app.indexOf('function gameForm(g={},options={})');
   const end = app.indexOf('\nfunction ', start + 1);
   assert.ok(start >= 0 && end > start, 'gameForm should exist');
   return app.slice(start, end);

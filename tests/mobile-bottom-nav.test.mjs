@@ -29,7 +29,7 @@ test('score save and all modal closures release focus before removing the editor
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.match(app, /function closeModal\(\)\{blurModalEditor\(\);[\s\S]*?unlockModalBackground\(\)/);
   assert.match(app, /function modal\(html\)\{blurModalEditor\(\);lockModalBackground\(\)/);
-  const form = app.slice(app.indexOf('function gameForm(g={})'), app.indexOf('function shotSourceFor'));
+  const form = app.slice(app.indexOf('function gameForm(g={},options={})'), app.indexOf('function shotSourceFor'));
   assert.match(form, /blurModalEditor\(\);\s*await setDoc\(doc\(db,'games',id\),data,\{merge:true\}\)/);
 });
 

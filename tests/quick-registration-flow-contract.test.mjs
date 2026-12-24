@@ -69,3 +69,14 @@ test('opponent search filters by name and prefecture while preserving selection'
   assert.ok(app.includes('option.value===selected||matches.has(option.value)'));
   assert.ok(app.includes('opponentSelect.value=selected'));
 });
+
+test('game list opens team totals and Q save returns to the same game and quarter', () => {
+  const detail=app.slice(app.indexOf('function mobileGameAnalysis('),app.indexOf('function chooseDetailQuarter('));
+  assert.match(detail,/teamStatsForView\(g,rawItems,detailStatsView\(g\)\)/);
+  assert.doesNotMatch(detail,/id="detailPlayer"/);
+  assert.match(detail,/window\.openGameDetail=\(id\)=>showGameTeamStats\(id\)/);
+  assert.match(app,/gameForm\(game,\{returnToQuarter:quarter\}\)/);
+  assert.match(app,/if\(options\.returnToQuarter\)showGameTeamStats\(id,options\.returnToQuarter\)/);
+  assert.match(app,/if\(finishEntry\)\{closeModal\(\);showGameTeamStats\(game\.id,quarter\)\}/);
+  assert.match(app,/keepFormOpen:mode!==\'quarter\'/);
+});

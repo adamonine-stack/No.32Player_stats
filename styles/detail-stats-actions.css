@@ -64,3 +64,17 @@
     margin-left: auto;
   }
 }
+
+/* Fit the five actions on narrow screens without clipping. */
+.detail-stats-actions { flex-wrap: wrap; }
+.detail-primary-actions { flex-wrap: wrap; }
+.detail-stats-actions .btn.danger:not(:disabled) { background: linear-gradient(135deg,#ef4444,#c2410c)!important; }
+.detail-stats-actions .btn:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 420px) {
+  .detail-stats-actions .detail-primary-actions { flex: 1 1 100%; }
+  .detail-stats-actions .detail-primary-actions .btn { flex: 1 1 auto; }
+  .detail-stats-actions .detail-game-edit { flex: 1 1 auto; margin-left: 0; }
+}
+
+.game-detail-analysis .quarter-session[hidden] { display: none !important; }
+.game-detail-analysis .analysis-info-top { grid-template-columns: minmax(0,1fr) !important; }
