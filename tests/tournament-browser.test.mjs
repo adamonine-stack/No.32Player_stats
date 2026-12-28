@@ -57,3 +57,9 @@ test('full official Hyogo seeded draw contains 76 matches, 77 slots and 75 confi
  assert.equal(games.filter(g=>g.loserScore===0&&g.notes?.includes('公式表')).length,4);
  assert.equal(JWC_BRACKET_SUPPLEMENT.length,81);
 });
+test('exact registered tournament team wins over another team alias in seeded bracket',()=>{
+ const event='jwc';const teams=[{id:'circle',teamName:'KobeCenterCircle',aliases:[],tournamentPlacements:[{tournamentId:event,placementLabel:'ベスト64'}]},{id:'center',teamName:'センターサークル',aliases:['Kobe Center Circle'],tournamentPlacements:[{tournamentId:event,placementLabel:'優勝'}]}];
+ const games=[{id:'match',tournamentId:event,teamA:'Kobe Center Circle',teamB:'センターサークル',teamAScore:40,teamBScore:50,round:'決勝'}];
+ const [e]=buildTournamentCatalog({tournaments:[{id:event,name:'大会',gender:'男子',year:2026}],teams,games});
+ assert.equal(e.results.length,2);assert.equal(e.matches[0].a.id,'circle');assert.equal(e.matches[0].b.id,'center');
+});

@@ -17,14 +17,23 @@ const school=v=>normalizeTeamNameForMatching(v).replace(/(?:中学校|中学|中
 const nameKey=v=>normalizeTeamNameForMatching(v);
 function teamResolver(teams,event){
  const eligible=event.gender==='女子'?[]:teams.filter(t=>!(/女子/u.test([t.gender,t.category,t.teamName].join(' ')))&&(!/県$|府$|都$/.test(event.prefecture)||!t.prefecture||t.prefecture===event.prefecture));
- const aliases=new Map();
- for(const t of eligible)for(const name of [t.teamName,t.normalizedTeamName,...(Array.isArray(t.aliases)?t.aliases:[])]){
-   for(const k of new Set([nameKey(name),school(name)])){if(!k)continue;const ids=aliases.get(k)||new Set();ids.add(t.id);aliases.set(k,ids)}
+ const aliases=new Map(),primary=new Map(),participants=new Set((event.placements||[]).map(x=>x.team.id));
+ const eventId=event.id||event.master?.id;
+ for(const t of eligible){
+   if(eventId&&t.tournamentPlacements?.some(p=>p.tournamentId===eventId))participants.add(t.id);
+   const k=nameKey(t.teamName);if(k){const ids=primary.get(k)||new Set();ids.add(t.id);primary.set(k,ids)}
+   for(const name of [t.teamName,t.normalizedTeamName,...(Array.isArray(t.aliases)?t.aliases:[])]){
+     for(const k of new Set([nameKey(name),school(name)])){if(!k)continue;const ids=aliases.get(k)||new Set();ids.add(t.id);aliases.set(k,ids)}
+   }
  }
  const lookup=new Map(eligible.map(t=>[t.id,t]));
+ const unique=ids=>{const scoped=ids.filter(id=>participants.has(id));return scoped.length===1?lookup.get(scoped[0]):ids.length===1?lookup.get(ids[0]):null};
  return (name,id)=>{
    const known=lookup.get(id);if(known)return {key:'id:'+id,id,name:known.teamName||name};
-   const matches=[...new Set([...(aliases.get(nameKey(name))||[]),...(aliases.get(school(name))||[])])];const match=matches.length===1?lookup.get(matches[0]):null;
+   const exact=[...(primary.get(nameKey(name))||[])];
+   // A team's exact registered name has priority over another team's alias.
+   const matches=[...new Set([...(aliases.get(nameKey(name))||[]),...(aliases.get(school(name))||[])])];
+   const match=unique(exact)||(!exact.length?unique(matches):null);
    return match?{key:'id:'+match.id,id:match.id,name:match.teamName||name}:{key:'name:'+nameKey(name),id:null,name:string(name)||'不明'};
  };
 }
@@ -96,7 +105,7 @@ export function planBracketSupplement({tournaments=[],teams=[],games=[],suppleme
  for(const raw of supplement){
    const master=tournaments.find(t=>t.id===raw.tournamentId);
    if(!master){held.push({id:raw.id,reason:'大会マスター未確認'});continue}
-   const event={gender:genderOf(master),prefecture:prefOf(master)||raw.prefecture};
+   const event={id:master.id,gender:genderOf(master),prefecture:prefOf(master)||raw.prefecture};
    const resolve=teamResolver(teams,event),target=resolveGame(raw,resolve);
    const pair=g=>[g.a.key,g.b.key].sort().join('|');
    const candidates=games.filter(g=>g.tournamentId===master.id).map(g=>resolveGame(g,resolve)).filter(g=>pair(g)===pair(target)&&(!g.round||g.stage===target.stage));

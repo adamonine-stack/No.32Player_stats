@@ -1,4 +1,4 @@
-import { tournamentNavHtml, tournamentBrowserHtml, bindTournamentBrowser, tournamentBrowserState } from './ui/tournament-browser.js?v=20261228-tournament-browser-v2';
+import { tournamentNavHtml, tournamentBrowserHtml, bindTournamentBrowser, tournamentBrowserState } from './ui/tournament-browser.js?v=20261228-tournament-browser-v3';
 import { syncOpponentPageScrollControls } from './ui/opponent-page-scroll.js?v=20261228-opponent-scroll-v1';
 import { ANALYSIS_VALUE_MODES, buildAnalysisValues } from './calculations/analysis-value-calculations.js?v=20261222-analysis-values-v1';
 import { TEAM_TURNOVERS, TEAM_TIMEOUTS, isTeamEvent, teamEventTotals } from './calculations/team-event-calculations.js';
@@ -73,7 +73,7 @@ import { buildStandaloneTournament, findDuplicateStandaloneTournament } from "./
 import { tournamentSeasonId, commitTournamentEdit } from "./calculations/tournament-edit-calculations.js?v=20261118-v1";
 import { KINKI_2026_EVENTS, planKinki2026Results, applyKinki2026Results } from './core/verified-kinki-import.js?v=20261130-jwc-review-v1';
 const quickInputStyles=document.createElement('link');quickInputStyles.rel='stylesheet';quickInputStyles.href='./styles/quick-input.css?v=20260908-quarter-session-v1';document.head.appendChild(quickInputStyles);
-if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261228-tournament-browser-v2').catch(error=>console.warn('Service worker registration failed',error));
+if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261228-tournament-browser-v3').catch(error=>console.warn('Service worker registration failed',error));
 installOfflineSyncListeners();
 const nav=[['home','ホーム'],['players','選手'],['opponentTeams','対戦チーム'],['games','試合'],['stats','分析'],['team','チーム'],['settings','設定']];
 const navIcons={home:'home',players:'person',opponentTeams:'shield',games:'edit_note',stats:'bar_chart',team:'groups',settings:'settings'};
@@ -213,7 +213,7 @@ async function ensure20261228OfficialHandoff(){
 }
 async function ensure20261228JwcBracketSupplement(){
  if(!state.user)return;
- const {ensureJwcBracketSupplement}=await import('./core/jwc-bracket-supplement.js?v=20261228-tournament-browser-v2');
+ const {ensureJwcBracketSupplement}=await import('./core/jwc-bracket-supplement.js?v=20261228-tournament-browser-v3');
  const result=await ensureJwcBracketSupplement({db,auth});
  if(result.status==='verified'&&!result.skipped){if(result.created)toast('公式トーナメント結果を補完しました（'+result.created+'試合）');tournamentBrowserState.loaded=false;if(state.tab==='opponentTournaments')void loadOpponentTournamentBrowser(true)}
 }

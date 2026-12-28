@@ -1,5 +1,5 @@
-import { buildTournamentCatalog, bracketLayout } from '../calculations/tournament-browser.js?v=20261228-tournament-browser-v2';
-import { JWC_BRACKET_SUPPLEMENT } from '../data/2026-jwc-bracket-supplement.js?v=20261228-tournament-browser-v2';
+import { buildTournamentCatalog, bracketLayout } from '../calculations/tournament-browser.js?v=20261228-tournament-browser-v3';
+import { JWC_BRACKET_SUPPLEMENT } from '../data/2026-jwc-bracket-supplement.js?v=20261228-tournament-browser-v3';
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const normalize=v=>String(v??'').normalize('NFKC').toLowerCase().replace(/\s/g,'');
 export const tournamentBrowserState={tournaments:[],games:[],loaded:false,loading:false,error:'',year:'2026',pref:'',gender:'',search:'',selected:'',teamSearch:'',rankFilter:'',mode:'results'};
