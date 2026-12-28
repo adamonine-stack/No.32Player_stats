@@ -35,7 +35,7 @@ import { changedOptimisticEventIds, rollbackOptimisticEvents, rollbackOptimistic
 import { resultMark, resultText, resultWord, resultClass, gameRecord, dateRange, finalScoreFromQuarterScores, quarterScoreKey, hasQuarterScoreData, hasShotPointData, registrationChoiceVisibility } from "./calculations/game-calculations.js";
 import { selectedTeamQuarterStatus, teamGamePeriods, teamRegisteredQuarterNumbers, teamStatsForView } from "./calculations/team-game-period-calculations.js";
 import { filterGamesByDate, filterGamesByMonth } from "./calculations/analysis-calculations.js";
-import { OPPONENT_RANKS, calculateOpponentTeamRank, calculateSeasonalTeamRank, calculateTeamPower, calculatePrefectureStrengthBonuses, isValidTournamentAchievement, normalizeTournamentLevel, placementSeason, placementLabelToRank, sortPlayerNumbers } from "./calculations/opponent-team-calculations.js?v=20261130-tiered-team-power-v1";
+import { OPPONENT_RANKS, calculateOpponentTeamRank, calculateSeasonalTeamRank, calculateTeamPower, calculatePrefectureStrengthBonuses, isValidTournamentAchievement, normalizeTournamentLevel, placementSeason, placementLabelToRank, sortPlayerNumbers } from "./calculations/opponent-team-calculations.js?v=20261228-rank-newcomer-v2";
 import { DEFAULT_SEASON_ID, ALL_SEASONS_ID, DEFAULT_SEASONS, effectiveSeasonId, gameSeasonForSave, normalizeLegacyGameSeason, scopedGameRows, seasonIdFromGameDate, migrationSeasonIdForGame, filterBySeason, normalizeSeason, previousSeasonId, carryPlayerSeason, playerForSeason, rankForGame, seasonIdForLabel, seasonLabelForId } from "./calculations/season-calculations.js";
 import { mergeOpponentTeamRecords, opponentReferencePatch } from "./calculations/opponent-team-merge-calculations.js?v=20261029-v1";
 import { getGameDateKey, getDatesWithRegisteredGames, calendarMonthFor, moveCalendarMonth, buildCalendarDays } from "./calculations/calendar-calculations.js";
@@ -72,7 +72,7 @@ import { buildStandaloneTournament, findDuplicateStandaloneTournament } from "./
 import { tournamentSeasonId, commitTournamentEdit } from "./calculations/tournament-edit-calculations.js?v=20261118-v1";
 import { KINKI_2026_EVENTS, planKinki2026Results, applyKinki2026Results } from './core/verified-kinki-import.js?v=20261130-jwc-review-v1';
 const quickInputStyles=document.createElement('link');quickInputStyles.rel='stylesheet';quickInputStyles.href='./styles/quick-input.css?v=20260908-quarter-session-v1';document.head.appendChild(quickInputStyles);
-if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261228-opponent-scroll-v1').catch(error=>console.warn('Service worker registration failed',error));
+if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261228-team-rank-v2').catch(error=>console.warn('Service worker registration failed',error));
 installOfflineSyncListeners();
 const nav=[['home','ホーム'],['players','選手'],['opponentTeams','対戦チーム'],['games','試合'],['stats','分析'],['team','チーム'],['settings','設定']];
 const navIcons={home:'home',players:'person',opponentTeams:'shield',games:'edit_note',stats:'bar_chart',team:'groups',settings:'settings'};
@@ -212,7 +212,7 @@ async function ensure20261228OfficialHandoff(){
 }
 async function ensure20261228RankRefresh(){
   if(!state.user)return;
-  const {ensureTeamRankRefresh}=await import('./core/team-rank-refresh.js?v=20261228-rank-v1');
+  const {ensureTeamRankRefresh}=await import('./core/team-rank-refresh.js?v=20261228-team-rank-v2');
   const result=await ensureTeamRankRefresh({db,auth,syncGameRanks:syncGameOpponentRanksForTeams});
   if(result.status==='verified'&&!result.skipped)toast('全チームのランク・Power再計算完了（'+result.processed+'チーム）');
 }
@@ -2394,7 +2394,7 @@ async function refreshTieredTeamPower(season='2026-27'){
   }
   await setDoc(settings,{tieredTeamPowerVersion:version,tieredTeamPowerRefreshedAt:serverTimestamp()},{merge:true});
 }
-async function recalculateAllSeasonRanks(){if(!requireLogin()||!confirm('全対戦チームを新基準（県大会の最高到達順位＋Team Power）で再計算しますか？'))return;const teams=state.opponentTeams.map(team=>{const corrected=corrected2026PrefecturePlacements(team);return {...team,tournamentPlacements:corrected.placements}}),result=await recalculateTeamRankAndPower(teams);modal(`<h2>ランク・Team Power再計算完了</h2><p>更新チーム：${result.updated}件</p><p>県大会順位は S / A+ / A / B / C / D / E、初戦敗退による例外は廃止しました。Team Powerは1000点満点で、本年度県大会最大700点＋過去3季の大会実績平均最大100点（前年60％・2年前30％・3年前10％）＋本年度上位大会最大200点です。県大会の係数はJWCが1.00、総体・クラブ選手権・CBGが0.90、春季・中学校県選手権が原則0.85です。新人戦・市地区大会・交流大会は大会記録に残り、チームパワーから除外します。</p><button class="btn" id="closeModal">閉じる</button>`);$('#closeModal').onclick=closeModal}
+async function recalculateAllSeasonRanks(){if(!requireLogin()||!confirm('全対戦チームを新基準（県大会の最高到達順位＋Team Power）で再計算しますか？'))return;const teams=state.opponentTeams.map(team=>{const corrected=corrected2026PrefecturePlacements(team);return {...team,tournamentPlacements:corrected.placements}}),result=await recalculateTeamRankAndPower(teams);modal(`<h2>ランク・Team Power再計算完了</h2><p>更新チーム：${result.updated}件</p><p>県大会順位は S / A+ / A / B / C / D / E、初戦敗退による例外は廃止しました。Team Powerは1000点満点で、本年度県大会最大700点＋過去3季の大会実績平均最大100点（前年60％・2年前30％・3年前10％）＋本年度上位大会最大200点です。県大会の係数はJWCが1.00、総体・クラブ選手権・CBGが0.90、春季・中学校県選手権が原則0.85です。県大会の新人戦はチームランクには反映し、Team Powerには反映しません。市地区大会・交流大会は大会記録に残します。</p><button class="btn" id="closeModal">閉じる</button>`);$('#closeModal').onclick=closeModal}
 async function apply2026RankingAndKinkiMen(){
   if(!requireLogin()||!confirm('既存の2026年度県大会ランクを新基準へ修正し、近畿大会男子結果を既存チームへ追加しますか？'))return;
   const projected=state.opponentTeams.map(team=>{const corrected=corrected2026PrefecturePlacements(team);return {...team,tournamentPlacements:corrected.placements}}),targets=[];

@@ -23,3 +23,17 @@ test('refresh reads live source and only changes derived fields; second pass no 
  assert.equal((await recalculateTeamBatch(args)).changed,0);assert.equal(writes,2);assert.equal(evaluateTeamRankRefresh([...rows.values()]).changed,0);
  assert.equal(teamRankRefreshChanged(rows.get('a')),false);await assert.rejects(()=>recalculateTeamBatch({...args,authenticated:()=>false}));
 });
+
+test('2026-27 Konan: confirmed prefecture newcomer runner-up raises team rank D to A+, Power stays 224',()=>{
+ const records=[p('jwc26','2026年度 全国U15バスケットボール選手権大会 兵庫県予選 男子','ベスト32'),p('new26','令和8年度兵庫県中学校バスケットボール新人大会 兼 第78回兵庫県中学校バスケットボール選抜優勝大会（男子）','準優勝','prefecture','2026-27',{teamPowerEligible:false}),p('jwc25','Jr.ウィンターカップ2025-2026 兵庫県予選大会','ベスト16','prefecture','2025-26'),p('new25','令和7年度兵庫県中学校バスケットボール新人大会','ベスト32','prefecture','2025-26',{teamPowerEligible:false})];
+ const r=teamRankRefreshPatch({tournamentPlacements:records});
+ assert.equal(r.calculatedRank,'A+');assert.equal(r.overallRank,'A+');assert.equal(r.seasonRanks['2026-27'].rank,'A+');assert.equal(r.seasonRanks['2025-26'].rank,'C');assert.equal(r.teamPower,224);assert.equal(r.teamPowerBase,200);assert.equal(r.historicalAchievementBonus,24);
+ assert.equal(records[1].teamPowerEligible,false);
+});
+test('district, exchange, unconfirmed or ineligible non-newcomer records cannot raise prefecture rank',()=>{
+ const records=[p('jwc','JWC県予選','ベスト32'),p('district','市新人大会','優勝','district','2026-27',{teamPowerEligible:false}),p('district2','地区・予選 新人大会','優勝','prefecture','2026-27',{teamPowerEligible:false}),p('exchange','新人交流大会','優勝','prefecture','2026-27',{teamPowerEligible:false}),p('unknown','新人大会','優勝','prefecture','2026-27',{teamPowerEligible:false,resultConfirmed:false}),p('unconfirmed','新人大会','優勝','prefecture','2026-27',{teamPowerEligible:false,placementConfirmed:false}),p('other','CBG県予選','優勝','prefecture','2026-27',{teamPowerEligible:false})];
+ const r=teamRankRefreshPatch({tournamentPlacements:records});
+ assert.equal(r.calculatedRank,'D');assert.equal(r.teamPower,200);
+ assert.equal(teamRankRefreshPatch({tournamentPlacements:[p('new','県新人大会','準優勝','prefecture','2026-27',{teamPowerEligible:false})]}).calculatedRank,'A+');
+ assert.equal(teamRankRefreshPatch({tournamentPlacements:[p('new','県新人大会','準優勝','prefecture','2026-27',{teamPowerEligible:false})]}).teamPower,0);
+});

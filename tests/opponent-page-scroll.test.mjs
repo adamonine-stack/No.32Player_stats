@@ -60,5 +60,6 @@ test('app and service worker wire the same revised module', () => {
   const index = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(app, /syncOpponentPageScrollControls\(window,document,state\.tab==='opponentTeams'\)/);
   assert.ok(sw.includes('./js/ui/opponent-page-scroll.js?v=20261228-opponent-scroll-v1'));
-  assert.ok(index.includes('./js/app.js?v=20261228-opponent-scroll-v1'));
+  const appVersion=index.match(/\.\/js\/app\.js\?v=([^\"']+)/)?.[1];
+  assert.ok(appVersion && sw.includes('./js/app.js?v='+appVersion));
 });

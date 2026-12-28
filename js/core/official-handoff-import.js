@@ -1,4 +1,4 @@
-import { readTeamRankRefreshReceipt, inspectTeamRankRefresh } from './team-rank-refresh.js?v=20261228-rank-v1';
+import { readTeamRankRefreshReceipt, inspectTeamRankRefresh } from './team-rank-refresh.js?v=20261228-team-rank-v2';
 import { ensureOfficialHandoffImport, readOfficialHandoffReceipt } from './official-handoff-auto.js?v=20261228-auto-v1';
 import { auth, db, onAuthStateChanged, collection, doc, getDocsFromServer, serverTimestamp } from './firebase.js';
 import { planOfficialHandoff } from '../calculations/official-handoff-plan.js?v=20261228-v1';

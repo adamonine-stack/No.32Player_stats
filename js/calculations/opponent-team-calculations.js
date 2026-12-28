@@ -63,11 +63,31 @@ export function prefectureRankForPlacement(item={}){
   return null;
 }
 
+// Letter ranks describe the best confirmed prefectural result, including newcomer
+// championships; Team Power eligibility is a separate policy (newcomer excluded).
+export function prefectureTeamRankForPlacement(item={}){
+  if(!isValidTournamentAchievement(item)||item.placementConfirmed===false||
+      item.teamRankEligible===false||item.isOfficialGame===false||
+      ["exchange","exchange-tournament","exchange-match"].includes(item.officialMatchClassification))return null;
+  const identity=`${item.tournamentName||item.name||""}|${item.tournamentType||item.type||""}|${item.tournamentId||""}`;
+  const level=String(item.tournamentLevel||item.competitionLevel||"").toLowerCase();
+  // Explicit district records may otherwise default to prefecture in the legacy normalizer.
+  if(/^(district|city|municipal|local|regional)$/.test(level)||
+      /交流|練習試合|地区[・\s]*予選|地区大会|地区新人|市大会|市内大会|市予選|市内予選|市新人|district|municipal/iu.test(identity))return null;
+  if(normalizeTournamentLevel(item)!=="prefecture")return null;
+  if(item.teamPowerEligible===false){
+    if(!/新人|newcomer/iu.test(identity)||item.resultConfirmed!==true&&item.placementConfirmed!==true)return null;
+    // Do not change the stored flag, or reuse this exception for the Power calculation.
+    return prefectureRankForPlacement({...item,teamPowerEligible:true});
+  }
+  return prefectureRankForPlacement(item);
+}
+
 export function calculateSeasonRanks(placements=[]){
   const groups={};
   for(const item of placements){
     if(!isValidTournamentAchievement(item))continue;
-    const season=placementSeason(item),rank=prefectureRankForPlacement(item),score=rankToScore(rank);
+    const season=placementSeason(item),rank=prefectureTeamRankForPlacement(item),score=rankToScore(rank);
     if(!season||!score)continue;
     const group=groups[season]||{rank:null,score:0,recordCount:0,calculationMethod:"highest-prefecture-placement"};
     group.recordCount++;
@@ -88,7 +108,7 @@ export function calculateOpponentTeamRank(placements=[],options={}){
   if(options.seasonal)return calculateSeasonalTeamRank(placements,options);
   let rank=null,score=0;
   for(const item of placements){
-    const candidate=prefectureRankForPlacement(item),candidateScore=rankToScore(candidate);
+    const candidate=prefectureTeamRankForPlacement(item),candidateScore=rankToScore(candidate);
     if(candidateScore>score){rank=candidate;score=candidateScore}
   }
   return {rank,score:rank?score:null};

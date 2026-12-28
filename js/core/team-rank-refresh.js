@@ -1,5 +1,5 @@
 import { collection, doc, getDocFromServer, getDocsFromServer, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js';
-import { TEAM_RANK_REFRESH_ID, TEAM_RANK_REFRESH_SEASON, evaluateTeamRankRefresh, recalculateTeamBatch } from '../calculations/team-rank-refresh.js?v=20261228-rank-v1';
+import { TEAM_RANK_REFRESH_ID, TEAM_RANK_REFRESH_SEASON, evaluateTeamRankRefresh, recalculateTeamBatch } from '../calculations/team-rank-refresh.js?v=20261228-team-rank-v2';
 import { readOfficialHandoffReceipt } from './official-handoff-auto.js?v=20261228-auto-v1';
 
 const receiptRef=db=>doc(db,'settings',TEAM_RANK_REFRESH_ID);
