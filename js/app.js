@@ -1,5 +1,5 @@
 import { isJbaOfficialTournament } from './calculations/official-tournament-visibility.js?v=20261228-official-only-v1';
-import { tournamentNavHtml, tournamentBrowserHtml, bindTournamentBrowser, tournamentBrowserState } from './ui/tournament-browser.js?v=20261228-official-only-v1';
+import { tournamentNavHtml, tournamentBrowserHtml, bindTournamentBrowser, tournamentBrowserState } from './ui/tournament-browser.js?v=20261228-tournament-tree-v1';
 import { syncOpponentPageScrollControls } from './ui/opponent-page-scroll.js?v=20261228-opponent-scroll-v1';
 import { ANALYSIS_VALUE_MODES, buildAnalysisValues } from './calculations/analysis-value-calculations.js?v=20261222-analysis-values-v1';
 import { TEAM_TURNOVERS, TEAM_TIMEOUTS, isTeamEvent, teamEventTotals } from './calculations/team-event-calculations.js';
@@ -74,7 +74,7 @@ import { buildStandaloneTournament, findDuplicateStandaloneTournament } from "./
 import { tournamentSeasonId, commitTournamentEdit } from "./calculations/tournament-edit-calculations.js?v=20261118-v1";
 import { KINKI_2026_EVENTS, planKinki2026Results, applyKinki2026Results } from './core/verified-kinki-import.js?v=20261130-jwc-review-v1';
 const quickInputStyles=document.createElement('link');quickInputStyles.rel='stylesheet';quickInputStyles.href='./styles/quick-input.css?v=20260908-quarter-session-v1';document.head.appendChild(quickInputStyles);
-if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261228-official-only-v1').catch(error=>console.warn('Service worker registration failed',error));
+if('serviceWorker' in navigator && !location.pathname.includes('/tests/'))navigator.serviceWorker.register('./service-worker.js?v=20261228-tournament-tree-v1').catch(error=>console.warn('Service worker registration failed',error));
 installOfflineSyncListeners();
 const nav=[['home','ホーム'],['players','選手'],['opponentTeams','対戦チーム'],['games','試合'],['stats','分析'],['team','チーム'],['settings','設定']];
 const navIcons={home:'home',players:'person',opponentTeams:'shield',games:'edit_note',stats:'bar_chart',team:'groups',settings:'settings'};
@@ -1121,7 +1121,7 @@ async function loadOpponentTournamentBrowser(force=false){
 }
 function openOpponentTournamentBrowser(){
  const s=tournamentBrowserState;if(state.tab==='opponentTournaments')return;
- if(!s.loaded)s.year=String(state.activeSeasonId||DEFAULT_SEASON_ID).match(/20\d{2}/)?.[0]||s.year;s.selected='';s.teamSearch='';s.rankFilter='';s.mode='results';state.tab='opponentTournaments';ensureOpponentTeamsSync();ensureDataForView();render();
+ if(!s.loaded)s.year=String(state.activeSeasonId||DEFAULT_SEASON_ID).match(/20\d{2}/)?.[0]||s.year;s.category='';s.selected='';s.teamSearch='';s.rankFilter='';s.mode='results';state.tab='opponentTournaments';ensureOpponentTeamsSync();ensureDataForView();render();
  requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'auto'}));void loadOpponentTournamentBrowser();
 }
 

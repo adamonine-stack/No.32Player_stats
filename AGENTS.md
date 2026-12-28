@@ -21,6 +21,8 @@
 
 - In opponent-team tournament search and individual opponent achievement displays, include only JBA or affiliated association/federation and official school-athletics competitions. Preserve non-official tournaments and game records for registration/editing; exclude exchanges/invitations and events with unconfirmed organizer status from these achievement views. Keep the existing Team Power/rank policies independent.
 
+- Browse the official tournament list by competition family (JWC, CBG, club championships, summer school championships/All-Japan, rookies, spring, school championships, winter, other official events), then by actual competition level (national, regional, prefectural, district). Preserve event identities, year/region/gender and keyword choice; keep unknown scope explicit and avoid inferring an undocumented qualifier relationship. This taxonomy is display-only.
+
 ## Work workflow
 
 1. Open this repository and inspect the latest main and any existing changes before editing. An empty Work workspace is not evidence that the GitHub repository is unavailable.

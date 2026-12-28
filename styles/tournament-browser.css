@@ -45,3 +45,18 @@
 .r32-tournament-detail-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}.r32-tournament-detail-filters input,.r32-tournament-detail-filters select{width:100%;min-width:0}
 
 .r32-bracket-note{display:block;color:#e7bc6f;font-size:.68rem;padding:2px 5px}
+
+/* Drill-down navigation: a concise family menu followed by the actual events. */
+.r32-tournament-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:9px}
+.r32-tournament-category{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;color:inherit;background:#151518;border:1px solid #414149;border-radius:10px;min-width:0;min-height:56px;padding:12px 14px;cursor:pointer}
+.r32-tournament-category strong{font-size:1rem;overflow-wrap:anywhere;min-width:0}
+.r32-tournament-category>span{flex-shrink:0;white-space:nowrap;color:#a5a9b6;font-size:.83rem}
+.r32-tournament-category>span span{color:#bd83ff;font-size:1.25rem;margin-left:5px;vertical-align:baseline}
+.r32-tournament-category:focus-visible,.r32-tournament-event:focus-visible{outline:2px solid #bd83ff;outline-offset:2px}
+.r32-tournament-category-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:9px}
+.r32-tournament-category-head .btn{margin:0}
+.r32-tournament-category-head h3{color:#d1b0fb;font-size:1.04rem;margin:4px 0}
+.r32-tournament-level+.r32-tournament-level{margin-top:18px}
+.r32-tournament-level h3{font-size:.98rem;margin:6px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.r32-tournament-level h3 small{font-weight:400;color:#a5a9b6;font-size:.83rem}
+@media(max-width:600px){.r32-tournament-category{min-height:52px;padding:10px 12px}.r32-tournament-category-head{align-items:stretch;flex-direction:column}.r32-tournament-category-head .btn{align-self:flex-start}}
