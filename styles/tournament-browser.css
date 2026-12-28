@@ -1,0 +1,43 @@
+.r32-tournament-nav{display:flex;gap:8px;margin:0 0 12px;align-items:stretch}
+.r32-tournament-nav .btn{flex:1;min-width:0;margin:0}
+.r32-tournament-nav .active{border-color:#8b33e9!important;color:#bd83ff!important;background:rgba(138,43,226,.15)!important}
+.r32-tournament-panel{min-width:0;overflow:hidden}
+.r32-tournament-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.r32-tournament-toolbar h2,.r32-tournament-detail-head h2{margin:8px 0;font-size:1.15rem}
+.r32-tournament-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.r32-tournament-filters label{min-width:0}
+.r32-tournament-filters select{min-width:0;width:100%}
+.r32-tournament-count{font-size:.86rem;color:var(--muted,#a2a7b3);padding:8px 0}
+.r32-tournament-events{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px}
+.r32-tournament-event{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;padding:13px;min-width:0;max-width:100%;color:inherit;background:#151518;border:1px solid #414149;border-radius:10px;cursor:pointer}
+.r32-tournament-event strong{font-size:1rem;overflow-wrap:anywhere}
+.r32-tournament-event span{font-size:.84rem;color:#a5a9b6}
+.r32-tournament-table-wrap{overflow-x:auto}
+.r32-tournament-table{width:100%;border-collapse:collapse;text-align:left;font-size:.92rem}
+.r32-tournament-table th,.r32-tournament-table td{padding:10px 6px;border-bottom:1px solid #38383f;vertical-align:middle}
+.r32-tournament-table th:first-child{width:33%}
+.r32-tournament-table th:last-child,.r32-tournament-table td:last-child{text-align:center;white-space:nowrap;font-weight:700}
+.r32-tournament-table td small{display:block;color:#a4a8b1;font-size:.75rem}
+.r32-tournament-team-link{background:none;color:inherit;border:none;padding:3px 0;text-align:left;font-size:inherit;line-height:1.3;text-decoration:underline;text-decoration-color:#9354d9;text-underline-offset:3px;cursor:pointer;overflow-wrap:anywhere}
+.r32-tournament-warning{color:#ffc46a;font-size:.84rem}
+.r32-tournament-sources{margin-top:18px;border-top:1px solid #444;padding-top:8px}
+.r32-tournament-sources h3{font-size:.9rem;margin:0 0 8px}
+.r32-tournament-sources a{display:block;font-size:.83rem;color:#b991fa;overflow-wrap:anywhere;padding:6px 0}
+.r32-bracket-scroll{overflow-x:auto;overscroll-behavior-x:contain;max-width:100%;padding-bottom:10px}
+.r32-bracket-board{display:flex;gap:42px;position:relative;width:max-content;min-width:100%;align-items:stretch;padding:0 4px}
+.r32-bracket-links{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.r32-bracket-links path{fill:none;stroke:#a16ae5;stroke-width:1.7}
+.r32-bracket-col{position:relative;z-index:1;display:flex;flex-direction:column;width:230px;flex:0 0 230px}
+.r32-bracket-col h3{font-size:.9rem;color:#e1d9ed;margin:0 0 10px;text-align:center}
+.r32-bracket-col h3 small{color:#a0a0aa;font-weight:400}
+.r32-bracket-games{display:flex;flex:1;flex-direction:column;justify-content:space-around;gap:12px}
+.r32-bracket-match{border:1px solid #44434a;border-radius:8px;background:#17171b;overflow:hidden;padding:5px}
+.r32-bracket-match-date{font-size:.7rem;padding:1px 5px;color:#aeb1bc}
+.r32-bracket-side{display:flex;justify-content:space-between;gap:6px;align-items:center;padding:7px 5px;line-height:1.25;font-size:.85rem}
+.r32-bracket-side+.r32-bracket-side{border-top:1px solid #36363e}
+.r32-bracket-side span{flex:1;min-width:0;overflow-wrap:anywhere}
+.r32-bracket-side b{font-variant-numeric:tabular-nums;font-size:1rem}
+.r32-bracket-side.winner{background:rgba(129,58,222,.17);color:#d3b0ff;font-weight:700;border-radius:4px}
+.r32-bracket-other{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px}
+.r32-bracket-other .r32-bracket-col{max-width:100%}
+@media(max-width:600px){.r32-tournament-table{font-size:.83rem}.r32-tournament-table th,.r32-tournament-table td{padding:8px 4px}.r32-tournament-filters{gap:5px}.r32-bracket-col{width:205px;flex-basis:205px}.r32-bracket-board{gap:32px}}

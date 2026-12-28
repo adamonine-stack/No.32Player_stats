@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r32-shell-20261228-current-rank-v3';
+const CACHE_NAME = 'r32-shell-20261228-tournament-browser-v1';
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -45,6 +45,11 @@ const APP_SHELL = [
   "./styles/mobile-page-position.css?v=20260819-iphone-safe-top-v2",
   "./styles/offline-status.css?v=20261222-sync-alerts-only-v1",
   "./styles/opponent-teams.css?v=20261228-opponent-scroll-v1",
+  "./styles/tournament-browser.css?v=20261228-tournament-browser-v1",
+  "./js/ui/tournament-browser.js?v=20261228-tournament-browser-v1",
+  "./js/calculations/tournament-browser.js?v=20261228-tournament-browser-v1",
+  "./js/data/2026-jwc-bracket-supplement.js?v=20261228-tournament-browser-v1",
+  "./js/core/jwc-bracket-supplement.js?v=20261228-tournament-browser-v1",
   "./styles/participation.css?v=20260824-compact-sub-time-v3",
   "./styles/pc-optimization.css?v=20260819-pc-layout-v1",
   "./styles/period-calendar.css?v=20260811-v1",
@@ -70,7 +75,7 @@ const APP_SHELL = [
   "./js/ui/mobile-modal-viewport-fit.js?v=20260912-mobile-only-v1",
   "./js/ui/game-history-view-mode.js?v=20261224-history-select-v1",
   "./js/ui/assist-history-selection.js?v=20261224-history-select-v1",
-  "./js/app.js?v=20261228-current-rank-v3",
+  "./js/app.js?v=20261228-tournament-browser-v1",
   "./js/ui/opponent-page-scroll.js?v=20261228-opponent-scroll-v1",
   "./js/calculations/assist-play-calculations.js?v=20261224-history-select-v1",
   "./js/core/assist-play-store.js?v=20261224-history-select-v1",
