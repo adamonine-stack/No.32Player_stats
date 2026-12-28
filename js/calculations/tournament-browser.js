@@ -70,6 +70,11 @@ export function buildTournamentCatalog({tournaments=[],teams=[],games=[],supplem
    const matches=[...games.values()];for(const g of matches){derive(g.a,'出場');derive(g.b,'出場')}
    // A final decides only champion and runner-up, not arbitrary positions among eliminated teams.
    for(const g of matches.filter(g=>!g.conflict).sort((a,b)=>(a.stageOrder??101)-(b.stageOrder??101))){if(g.stage==='決勝'){derive(g.winner,'優勝');derive(g.loser,'準優勝')}else if(g.stage==='3位決定戦'){derive(g.winner,'3位');derive(g.loser,'4位')}else if(g.stage==='5位決定戦'||g.stage==='5～6位決定戦'){derive(g.winner,'5位');derive(g.loser,'6位')}else if(g.stage==='7位決定戦'||g.stage==='7～8位決定戦'){derive(g.winner,'7位');derive(g.loser,'8位')}else if(g.stage==='準決勝')derive(g.loser,'ベスト4');else if(g.stage==='準々決勝')derive(g.loser,'ベスト8')}
+   // For a fully verified, single-elimination draw only, determine the numeric
+   // elimination tier from the actual bracket counts and winner links.
+   const elimination=bracketLayout(matches),main=elimination.columns.filter(c=>c.order!==null);
+   const complete=main.length>1&&main.at(-1).name==='決勝'&&main.at(-1).games.length===1&&main.every((c,i)=>c.games.every(g=>!g.conflict)&&(!i||main[i-1].games.length===2*c.games.length&&c.games.every(g=>{const feeders=elimination.links.filter(l=>l.to===g.id);return feeders.length===2&&new Set(feeders.map(l=>main[i-1].games.find(x=>x.id===l.from)?.winner?.key)).size===2})));
+   if(complete)for(const col of main.slice(0,-1))for(const g of col.games)derive(g.loser,'ベスト'+(col.games.length*2));
    const results=[...rows.values()].sort((a,b)=>placeValue(a.label)-placeValue(b.label)||rankOrder.indexOf(a.rank)-rankOrder.indexOf(b.rank)||a.name.localeCompare(b.name,'ja'));
    return {...e,sources:[...e.sources],results,matches,confirmedMatches:matches.filter(m=>!m.conflict).length};
  }).sort((a,b)=>b.year.localeCompare(a.year)||a.prefecture.localeCompare(b.prefecture,'ja')||a.name.localeCompare(b.name,'ja'));

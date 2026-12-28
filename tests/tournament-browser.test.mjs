@@ -4,7 +4,7 @@ import { buildTournamentCatalog, bracketLayout, planBracketSupplement } from '..
 import { JWC_BRACKET_SUPPLEMENT } from '../js/data/2026-jwc-bracket-supplement.js';
 
 const id='2026-hyogo-jwc-qualifier-men',tournaments=[{id,name:'兵庫JWC男子',year:2026,gender:'男子',prefecture:'兵庫県'}];
-const supplement=JWC_BRACKET_SUPPLEMENT.filter(g=>g.tournamentId===id);
+const supplement=JWC_BRACKET_SUPPLEMENT.filter(g=>g.tournamentId===id&&!/^\d+回戦$/.test(g.round));
 const teams=[{id:'storks',teamName:'神戸ストークスU15',prefecture:'兵庫県',aliases:['神戸ストークス'],tournamentPlacements:[{tournamentId:id,placementLabel:'優勝',resultConfirmed:true,season:'2026-27'}]},{id:'north',teamName:'NorthWave',prefecture:'兵庫県',tournamentPlacements:[{tournamentId:id,placementLabel:'3位',resultConfirmed:true,season:'2026-27'}]}];
 test('official bracket rows merge with existing ranks without inventing 3rd/4th',()=>{
  const [event]=buildTournamentCatalog({tournaments,teams,supplement});
@@ -39,4 +39,21 @@ test('missing middle tie, incomplete scores and unknown stages never yield fabri
  const [event]=buildTournamentCatalog({tournaments,games:[{...supplement[0],teamAScore:null,teamBScore:null,winnerScore:null,loserScore:null},supplement[1]]});
  assert.equal(event.confirmedMatches,1);assert.equal(event.matches.filter(g=>g.conflict).length,1);
  assert.equal(bracketLayout(event.matches).links.length,0);
+});
+test('complete confirmed elimination bracket derives all eliminated ranks, not just the top eight',()=>{
+ const game=(id,round,a,b)=>({id,tournamentId:'event',round,teamA:a,teamB:b,teamAScore:50,teamBScore:40,resultConfirmed:true});
+ const games=[game('a','1回戦','A','B'),game('b','1回戦','C','D'),game('c','1回戦','E','F'),game('d','1回戦','G','H'),game('e','準決勝','A','C'),game('f','準決勝','E','G'),game('g','決勝','A','E')];
+ const [event]=buildTournamentCatalog({tournaments:[{id:'event',name:'大会',year:2026,gender:'男子'}],games});
+ assert.equal(event.results.find(x=>x.name==='B').label,'ベスト8');
+ const [partial]=buildTournamentCatalog({tournaments:[{id:'event',name:'大会',year:2026,gender:'男子'}],games:games.slice(1)});
+ assert.equal(partial.results.find(x=>x.name==='D').label,'出場');
+});
+test('full official Hyogo seeded draw contains 76 matches, 77 slots and 75 confirmed winner links',()=>{
+ const games=JWC_BRACKET_SUPPLEMENT.filter(g=>g.tournamentId===id);
+ const [e]=buildTournamentCatalog({tournaments,games});
+ assert.equal(games.length,76);assert.equal(e.matches.length,76);assert.equal(e.results.length,77);
+ assert.equal(e.confirmedMatches,76);assert.equal(bracketLayout(e.matches).links.length,75);
+ assert.deepEqual(bracketLayout(e.matches).columns.map(c=>c.games.length),[13,32,16,8,4,2,1]);
+ assert.equal(games.filter(g=>g.loserScore===0&&g.notes?.includes('公式表')).length,4);
+ assert.equal(JWC_BRACKET_SUPPLEMENT.length,81);
 });

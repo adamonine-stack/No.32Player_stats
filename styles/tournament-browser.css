@@ -41,3 +41,7 @@
 .r32-bracket-other{display:flex;flex-wrap:wrap;gap:16px;margin-top:14px}
 .r32-bracket-other .r32-bracket-col{max-width:100%}
 @media(max-width:600px){.r32-tournament-table{font-size:.83rem}.r32-tournament-table th,.r32-tournament-table td{padding:8px 4px}.r32-tournament-filters{gap:5px}.r32-bracket-col{width:205px;flex-basis:205px}.r32-bracket-board{gap:32px}}
+
+.r32-tournament-detail-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px}.r32-tournament-detail-filters input,.r32-tournament-detail-filters select{width:100%;min-width:0}
+
+.r32-bracket-note{display:block;color:#e7bc6f;font-size:.68rem;padding:2px 5px}
