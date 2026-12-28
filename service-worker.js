@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r32-shell-20261224-analysis-target-position-v1';
+const CACHE_NAME = 'r32-shell-20261228-official-handoff-v2';
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -70,7 +70,7 @@ const APP_SHELL = [
   "./js/ui/mobile-modal-viewport-fit.js?v=20260912-mobile-only-v1",
   "./js/ui/game-history-view-mode.js?v=20261224-history-select-v1",
   "./js/ui/assist-history-selection.js?v=20261224-history-select-v1",
-  "./js/app.js?v=20261224-analysis-target-position-v1",
+  "./js/app.js?v=20261228-official-handoff-v2",
   "./js/calculations/assist-play-calculations.js?v=20261224-history-select-v1",
   "./js/core/assist-play-store.js?v=20261224-history-select-v1",
   "./js/ui/detail-stats-actions.js?v=20261224-team-game-detail-v1",
@@ -99,7 +99,7 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   const requestUrl = new URL(event.request.url);
   if (requestUrl.pathname.includes('/tests/')) return;
-  if (event.request.mode === 'navigate') { event.respondWith(fetch(event.request).then(response => { const copy=response.clone(); caches.open(CACHE_NAME).then(cache=>cache.put('./index.html',copy)); return response; }).catch(()=>caches.match('./index.html'))); return; }
+  if (event.request.mode === 'navigate') { const url=new URL(event.request.url),scope=new URL(self.registration.scope),isShell=url.origin===scope.origin&&(url.pathname===scope.pathname||url.pathname===scope.pathname+'index.html'); const cacheKey=isShell?'./index.html':event.request; event.respondWith(fetch(event.request).then(response => { if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(cacheKey,copy));} return response; }).catch(()=>caches.match(cacheKey).then(cached=>cached||Response.error()))); return; }
   if (requestUrl.origin === self.location.origin && requestUrl.pathname.includes('/js/')) { event.respondWith(fetch(event.request).then(response=>{if(response.ok)caches.open(CACHE_NAME).then(cache=>cache.put(event.request,response.clone()));return response}).catch(()=>caches.match(event.request))); return; }
   if (requestUrl.hostname === 'www.gstatic.com') { event.respondWith(fetch(event.request).then(response=>{if(response.ok)caches.open(CACHE_NAME).then(cache=>cache.put(event.request,response.clone()));return response}).catch(()=>caches.match(event.request))); return; }
   if (requestUrl.origin === self.location.origin) event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{if(response.ok)caches.open(CACHE_NAME).then(cache=>cache.put(event.request,response.clone()));return response;})));

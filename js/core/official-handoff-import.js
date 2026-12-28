@@ -1,7 +1,9 @@
+import { ensureOfficialHandoffImport, readOfficialHandoffReceipt } from './official-handoff-auto.js?v=20261228-auto-v1';
 import { auth, db, onAuthStateChanged, collection, doc, getDocsFromServer, serverTimestamp } from './firebase.js';
-import { runTransaction } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js';
 import { planOfficialHandoff } from '../calculations/official-handoff-plan.js?v=20261228-v1';
 const $=id=>document.getElementById(id);
+async function showReceipt(){try{const receipt=await readOfficialHandoffReceipt(db);$('receipt').textContent=receipt?.status==='verified'?'自動取込登録済み（サーバー照合済み）：新規試合 '+receipt.counts.createdGames+'件、既存一致 '+receipt.counts.alreadyGames+'件、試合保留 '+(receipt.counts.held+receipt.counts.conflictGames)+'件。':receipt?.status==='committed'?'Firestoreへの書込み済み・サーバー照合待ち。':'自動取込：未反映（ログイン済み端末で通常どおりR32を開くと処理します）。';}catch(e){$('receipt').textContent='自動取込の状態を確認できません。';}}
+void showReceipt();
 let active=null,busy=false,previewed=null;
 const labels={source:'CSV抽出試合数',held:'大会名不一致のため保留',createdGames:'新規試合',alreadyGames:'既存と一致した試合',conflictGames:'試合・大会の照合保留',newTournaments:'新規大会',newTeams:'新規対戦チーム',updatedTeams:'既存対戦チーム更新',placements:'大会成績登録・更新',eligiblePlacements:'うちPower評価対象',womenGames:'うち女子の新規試合（別大会）'};
 function show(p){const table=$('summary');table.querySelector('tbody').replaceChildren();for(const [k,v] of Object.entries(p.counts)){const tr=document.createElement('tr'),th=document.createElement('th'),td=document.createElement('td');th.textContent=labels[k]||k;td.textContent=v+' 件';tr.append(th,td);table.querySelector('tbody').append(tr)}table.hidden=false;$('review').hidden=!p.issues.length;$('issues').textContent=p.issues.join('\n');}
@@ -19,19 +21,9 @@ $('apply').onclick=async()=>{
   $('status').textContent='登録直前に既存データを再確認しています…';
   const fresh=await load();
   if(fingerprint(fresh)!==fingerprint(prior)){previewed=fresh;show(fresh);$('status').textContent='登録対象が変わりました。最新の照合結果を再確認してください。';return}
-  const expected=active.uid;
-  if(fresh.writes.length>450)throw Error('一括登録上限を超えています');
-  await runTransaction(db,async tx=>{
-    if(auth.currentUser?.uid!==expected)throw Error('ログイン状態が変更されました');
-    const refs=fresh.writes.map(w=>doc(db,w.collection,w.id)),snapshots=await Promise.all(refs.map(ref=>tx.get(ref)));
-    for(let i=0;i<refs.length;i++){
-      const w=fresh.writes[i],s=snapshots[i],current=s.exists()?{...s.data(),id:s.id}:null;
-      if(stable(current)!==stable(w.before))throw Error('別の操作で既存データが変わりました。登録前照合からやり直してください: '+w.collection);
-    }
-    for(let i=0;i<refs.length;i++){
-      const w=fresh.writes[i];tx.set(refs[i],{...w.patch,updatedAt:serverTimestamp(),...(w.before?{}:{createdAt:serverTimestamp()}),...(w.collection==='opponentTeams'?{rankCalculatedAt:serverTimestamp()}:{})},{merge:true});
-    }
-  });
+  const receipt=await ensureOfficialHandoffImport({db,auth});
+  if(receipt.status!=='verified')throw Error('登録処理の確認が完了していません。');
+  await showReceipt();
   $('status').textContent='Firestoreに登録しました。サーバーから再取得し照合しています…';
   const verified=await load();
   show(fresh);
@@ -40,4 +32,4 @@ $('apply').onclick=async()=>{
   if(verified.counts.createdGames||verified.counts.conflictGames) $('status').textContent+=' 残りの照合内容を確認してください。';
  }catch(e){fail(e)}finally{busy=false;enabled()}
 };
-onAuthStateChanged(auth,user=>{active=user;previewed=null;$('auth').textContent=user?'管理者ログイン済み':'R32本体で管理者ログイン後、このページに戻って再読み込みしてください。';enabled();if(user&&!busy)void preview()});
+onAuthStateChanged(auth,user=>{active=user;previewed=null;$('auth').textContent=user?'管理者ログイン済み':'ログイン済みのR32本体で自動反映されます。このページは登録状況の確認用です。';enabled();if(user&&!busy)void preview();void showReceipt()});

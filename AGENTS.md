@@ -29,5 +29,6 @@
 
 ## Data handling
 
+- For routine official tournament-result imports, prefer a one-time idempotent migration using the application's existing authenticated session on normal startup, with server-side verification and a receipt. Do not require an extra login or import-button operation when an existing session can do the work. Never weaken Firestore authentication rules. Avoid adding permanent settings buttons for one-time imports.
 - App source publication and live Firestore data updates are separate operations. Repository access does not establish Firestore access.
 - Keep credentials and personal data out of this public repository.
