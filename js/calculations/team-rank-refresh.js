@@ -1,6 +1,6 @@
-import { calculateSeasonalTeamRank, calculateTeamPower } from './opponent-team-calculations.js?v=20261228-rank-newcomer-v2';
+import { calculateSeasonalTeamRank, calculateTeamPower } from './opponent-team-calculations.js?v=20261228-current-rank-v3';
 
-export const TEAM_RANK_REFRESH_ID='team-rank-refresh-20261228-v2';
+export const TEAM_RANK_REFRESH_ID='team-rank-refresh-20261228-v3';
 export const TEAM_RANK_REFRESH_SEASON='2026-27';
 const stable=value=>JSON.stringify(value,(_k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
 
@@ -29,7 +29,7 @@ export function evaluateTeamRankRefresh(teams,season=TEAM_RANK_REFRESH_SEASON){
  return {
   teams:rows.length,changed:rows.filter(({team,patch})=>teamRankRefreshChanged(team,patch)).length,
   powerRanked:powerRows.length,letterRanked:rows.filter(({patch})=>Boolean(patch.overallRank)).length,
-  provisional:rows.filter(({patch})=>patch.overallRankStatus==='provisional').length,top
+  referenceOnly:rows.filter(({patch})=>patch.overallRankStatus==='reference-only').length,top
  };
 }
 export async function recalculateTeamBatch({tx,refs,authenticated,serverTimestamp,season=TEAM_RANK_REFRESH_SEASON}){

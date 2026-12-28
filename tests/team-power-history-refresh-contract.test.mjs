@@ -15,6 +15,6 @@ assert.match(app, /<span>過去実績平均<\/span><b>\$\{opponentHistoricalPowe
 
 assert.match(app,/then\(\(\)=>refreshTieredTeamPower\(\)\)/);
 
-assert.match(sw,/opponent-team-calculations\.js\?v=20261228-rank-newcomer-v2/);
+assert.match(sw,/opponent-team-calculations\.js\?v=20261228-current-rank-v3/);
 
 console.log('Team Power validated history UI contract: ok');

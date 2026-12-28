@@ -17,6 +17,8 @@
 - The user has authorized completing requested application changes through testing and production publication without asking again for routine publication confirmation. Platform permissions still apply.
 - On 2026-11-17 the user stated the tournament registration change had already been published in Chat. Do not reimplement that change based only on an older request; inspect the latest main first.
 
+- Team letter ranks are based on the highest confirmed prefectural placement in the current season only, including prefectural newcomer championships. Earlier season ranks are shown separately as reference; teams with no confirmed current-season rank are unranked and sort below E. Do not carry a previous rank into a different season or into a current game. Keep the existing Team Power tournament weights and historical bonus unchanged.
+
 ## Work workflow
 
 1. Open this repository and inspect the latest main and any existing changes before editing. An empty Work workspace is not evidence that the GitHub repository is unavailable.

@@ -100,18 +100,15 @@ export function calculateSeasonRanks(placements=[]){
 export function calculateSeasonalTeamRank(placements=[],options={}){
   const currentSeason=options.currentSeason||currentSeasonLabel(),previousSeason=options.previousSeason||previousSeasonLabel(currentSeason),seasonRanks=calculateSeasonRanks(placements),current=seasonRanks[currentSeason],previous=seasonRanks[previousSeason];
   if(!current&&!previous)return {rank:null,score:null,overallRank:null,overallScore:null,overallRankStatus:"unranked",currentSeason,previousSeason,seasonRanks};
-  if(!current)return {rank:previous.rank,score:previous.score,overallRank:previous.rank,overallScore:previous.score,overallRankStatus:"provisional",currentSeason,previousSeason,seasonRanks};
+  if(!current)return {rank:null,score:null,overallRank:null,overallScore:null,overallRankStatus:"reference-only",currentSeason,previousSeason,seasonRanks};
   return {rank:current.rank,score:current.score,overallRank:current.rank,overallScore:current.score,overallRankStatus:"confirmed",currentSeason,previousSeason,seasonRanks};
 }
 
+// The current-year result is the only aggregate letter rank; earlier results remain
+// available in seasonRanks for reference and historical-season games.
 export function calculateOpponentTeamRank(placements=[],options={}){
-  if(options.seasonal)return calculateSeasonalTeamRank(placements,options);
-  let rank=null,score=0;
-  for(const item of placements){
-    const candidate=prefectureTeamRankForPlacement(item),candidateScore=rankToScore(candidate);
-    if(candidateScore>score){rank=candidate;score=candidateScore}
-  }
-  return {rank,score:rank?score:null};
+  const calculated=calculateSeasonalTeamRank(placements,options);
+  return options.seasonal?calculated:{rank:calculated.rank,score:calculated.score};
 }
 
 function placementStage(label=""){

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r32-shell-20261228-team-rank-v2';
+const CACHE_NAME = 'r32-shell-20261228-current-rank-v3';
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -70,7 +70,7 @@ const APP_SHELL = [
   "./js/ui/mobile-modal-viewport-fit.js?v=20260912-mobile-only-v1",
   "./js/ui/game-history-view-mode.js?v=20261224-history-select-v1",
   "./js/ui/assist-history-selection.js?v=20261224-history-select-v1",
-  "./js/app.js?v=20261228-team-rank-v2",
+  "./js/app.js?v=20261228-current-rank-v3",
   "./js/ui/opponent-page-scroll.js?v=20261228-opponent-scroll-v1",
   "./js/calculations/assist-play-calculations.js?v=20261224-history-select-v1",
   "./js/core/assist-play-store.js?v=20261224-history-select-v1",
@@ -79,9 +79,10 @@ const APP_SHELL = [
   "./js/calculations/sync-freshness.js?v=20261215-sync-v1",
   "./js/calculations/opponent-identity-repair.js",
   "./js/data/opponent-team-type-backfill.js",
-  "./js/calculations/opponent-team-calculations.js?v=20261228-rank-newcomer-v2",
-  "./js/calculations/team-rank-refresh.js?v=20261228-team-rank-v2",
-  "./js/core/team-rank-refresh.js?v=20261228-team-rank-v2",
+  "./js/calculations/opponent-team-calculations.js?v=20261228-current-rank-v3",
+  "./js/calculations/season-calculations.js?v=20261228-current-rank-v3",
+  "./js/calculations/team-rank-refresh.js?v=20261228-current-rank-v3",
+  "./js/core/team-rank-refresh.js?v=20261228-current-rank-v3",
   "./js/ui/navigation-reset.js?v=20261123-navigation-reset-v1",
   "./js/core/verified-kinki-import.js?v=20261130-jwc-review-v1",
   "./js/data/2026-jwc-reviewed-identities.js",

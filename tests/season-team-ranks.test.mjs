@@ -41,7 +41,7 @@ assert.equal(isValidHistoricalAchievement(p('2025-26','県大会出場')),true);
 
 const highest=calculateSeasonRanks([p('2026-27','ベスト8'),p('2026-27','準優勝')])['2026-27'];
 assert.equal(highest.rank,'A+');
-assert.equal(calculateSeasonalTeamRank([p('2025-26','優勝')],{currentSeason:'2026-27'}).overallRankStatus,'provisional');
+assert.equal(calculateSeasonalTeamRank([p('2025-26','優勝')],{currentSeason:'2026-27'}).overallRankStatus,'reference-only');
 const withdrawn={season:'2025-26',tournamentName:'CBG兵庫県予選',tournamentLevel:'prefecture',placementLabel:'棄権',placementRank:'D',rankValue:'D'};
 assert.equal(isValidTournamentAchievement(withdrawn),false);
 assert.equal(calculateSeasonRanks([withdrawn])['2025-26'],undefined);
@@ -122,7 +122,7 @@ const blueDolphinsLike=calculateTeamPower([{
   resultConfirmed:true
 }],{season:'2026-27'});
 assert.equal(blueDolphinsLike.previousRank,'E');
-assert.equal(blueDolphinsLike.rank,'E');
+assert.equal(blueDolphinsLike.rank,null);
 assert.equal(blueDolphinsLike.prefecturePower,0);
 assert.equal(blueDolphinsLike.prefecturePowerSource,null);
 assert.equal(blueDolphinsLike.historicalAchievementBonus,6);
@@ -187,3 +187,14 @@ assert.equal(calculateTeamPower([spring,newcomer],{season:'2026-27'}).power,595)
 assert.equal(calculateTeamPower([{...spring,teamPowerTournamentRank:'II'}],{season:'2026-27'}).power,630);
 assert.equal(calculateTeamPower([spring,p('2026-27','準優勝')],{season:'2026-27'}).power,600);
 assert.equal(calculateHistoricalTeamBonus([{...spring,season:'2025-26'},newcomer],{season:'2026-27'}).bonus,51);
+
+const pastChampion=calculateSeasonalTeamRank([p('2025-26','優勝')],{currentSeason:'2026-27'});
+assert.equal(pastChampion.rank,null);
+assert.equal(pastChampion.overallRank,null);
+assert.equal(pastChampion.overallScore,null);
+assert.equal(pastChampion.seasonRanks['2025-26'].rank,'S');
+const currentEarlyExit=calculateSeasonalTeamRank([p('2025-26','優勝'),p('2026-27','初戦敗退')],{currentSeason:'2026-27'});
+assert.equal(currentEarlyExit.rank,'E');
+assert.equal(currentEarlyExit.seasonRanks['2025-26'].rank,'S');
+assert.equal(previousFallback.rank,null);
+assert.equal(previousFallback.power,60);

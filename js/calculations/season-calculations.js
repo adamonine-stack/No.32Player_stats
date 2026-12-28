@@ -1,3 +1,5 @@
+import { calculateSeasonalTeamRank } from './opponent-team-calculations.js?v=20261228-current-rank-v3';
+
 export const DEFAULT_SEASON_ID = "season_2026_27";
 export const ALL_SEASONS_ID = "all";
 export const DEFAULT_SEASONS = [
@@ -40,7 +42,18 @@ export function playerForSeason(player = {}, membership = null) {
     seasonMembership: membership
   };
 }
-export function rankForGame(game = {}, team = {}, fallback = DEFAULT_SEASON_ID) { const seasonId = effectiveSeasonId(game, fallback), label = seasonLabelForId(seasonId), value = team.seasonRanks?.[label] || team.teamSeasonData?.[seasonId]; return value?.rank || team.calculatedRank || team.teamRank || team.rank || null; }
+export function rankForGame(game = {}, team = {}, fallback = DEFAULT_SEASON_ID) {
+  const seasonId=effectiveSeasonId(game,fallback),label=seasonLabelForId(seasonId);
+  if(!team)return null;
+  // A game's rank is from its own season, never from a different season.
+  // Recalculate from source records when available, even before the persistence refresh.
+  if(Array.isArray(team.tournamentPlacements))return calculateSeasonalTeamRank(team.tournamentPlacements,{currentSeason:label}).rank;
+  const value=team.seasonRanks?.[label]||team.teamSeasonData?.[seasonId];
+  if(value)return value.rank||null;
+  if(team.seasonRanks||team.teamSeasonData||team.overallRankStatus==='reference-only'||team.overallRankStatus==='unranked'||team.overallRankStatus==='provisional')return null;
+  // Legacy teams without season metadata retain their explicit legacy value.
+  return team.calculatedRank||team.teamRank||team.rank||null;
+}
 export function seasonLabelForId(id = "") { const match = String(id).match(/^season_(\d{4})_(\d{2,4})$/); return match ? `${match[1]}-${match[2].slice(-2)}` : id; }
 
  // "all" is a view filter, never a stored game season.

@@ -1,5 +1,5 @@
 import { collection, doc, getDocFromServer, getDocsFromServer, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js';
-import { TEAM_RANK_REFRESH_ID, TEAM_RANK_REFRESH_SEASON, evaluateTeamRankRefresh, recalculateTeamBatch } from '../calculations/team-rank-refresh.js?v=20261228-team-rank-v2';
+import { TEAM_RANK_REFRESH_ID, TEAM_RANK_REFRESH_SEASON, evaluateTeamRankRefresh, recalculateTeamBatch } from '../calculations/team-rank-refresh.js?v=20261228-current-rank-v3';
 import { readOfficialHandoffReceipt } from './official-handoff-auto.js?v=20261228-auto-v1';
 
 const receiptRef=db=>doc(db,'settings',TEAM_RANK_REFRESH_ID);
@@ -39,7 +39,7 @@ export function ensureTeamRankRefresh({db,auth,syncGameRanks}){
   if(!authenticated())throw Error('ログイン状態が変更されました');
   const gameResult=syncGameRanks?await syncGameRanks(verifiedRows):{updated:0};
   if(!authenticated())throw Error('ログイン状態が変更されました');
-  const result={status:'verified',season:TEAM_RANK_REFRESH_SEASON,processed:verification.teams,changed,powerRanked:verification.powerRanked,letterRanked:verification.letterRanked,provisional:verification.provisional,remainingMismatches:verification.changed,gameRanksUpdated:gameResult.updated||0,officialHandoffGames:handoff.counts.createdGames+handoff.counts.alreadyGames};
+  const result={status:'verified',season:TEAM_RANK_REFRESH_SEASON,processed:verification.teams,changed,powerRanked:verification.powerRanked,letterRanked:verification.letterRanked,referenceOnly:verification.referenceOnly,remainingMismatches:verification.changed,gameRanksUpdated:gameResult.updated||0,officialHandoffGames:handoff.counts.createdGames+handoff.counts.alreadyGames};
   return runTransaction(db,async tx=>{
     const ref=receiptRef(db),snapshot=await tx.get(ref);
     if(snapshot.exists()&&snapshot.data().status==='verified')return {...snapshot.data(),skipped:true};

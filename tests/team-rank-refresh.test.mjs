@@ -37,3 +37,22 @@ test('district, exchange, unconfirmed or ineligible non-newcomer records cannot 
  assert.equal(teamRankRefreshPatch({tournamentPlacements:[p('new','県新人大会','準優勝','prefecture','2026-27',{teamPowerEligible:false})]}).calculatedRank,'A+');
  assert.equal(teamRankRefreshPatch({tournamentPlacements:[p('new','県新人大会','準優勝','prefecture','2026-27',{teamPowerEligible:false})]}).teamPower,0);
 });
+
+test('previous-only champions are unranked this season and history is preserved',()=>{
+ const past=p('last','JWC県予選','優勝','prefecture','2025-26');
+ const current=p('current','JWC県予選','初戦敗退');
+ const former=teamRankRefreshPatch({tournamentPlacements:[past],calculatedRank:'S'});
+ const entered=teamRankRefreshPatch({tournamentPlacements:[past,current]});
+ assert.equal(former.calculatedRank,null);
+ assert.equal(former.overallRank,null);
+ assert.equal(former.overallRankScore,null);
+ assert.equal(former.overallRankStatus,'reference-only');
+ assert.equal(former.seasonRanks['2025-26'].rank,'S');
+ assert.equal(former.teamPower,60);
+ assert.equal(entered.calculatedRank,'E');
+ assert.equal(entered.seasonRanks['2025-26'].rank,'S');
+ assert.equal(entered.teamPower,160);
+ const audit=evaluateTeamRankRefresh([{teamName:'前年優勝',tournamentPlacements:[past]},{teamName:'今年初戦敗退',tournamentPlacements:[past,current]}]);
+ assert.equal(audit.letterRanked,1);
+ assert.equal(audit.referenceOnly,1);
+});

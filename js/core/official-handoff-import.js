@@ -1,4 +1,4 @@
-import { readTeamRankRefreshReceipt, inspectTeamRankRefresh } from './team-rank-refresh.js?v=20261228-team-rank-v2';
+import { readTeamRankRefreshReceipt, inspectTeamRankRefresh } from './team-rank-refresh.js?v=20261228-current-rank-v3';
 import { ensureOfficialHandoffImport, readOfficialHandoffReceipt } from './official-handoff-auto.js?v=20261228-auto-v1';
 import { auth, db, onAuthStateChanged, collection, doc, getDocsFromServer, serverTimestamp } from './firebase.js';
 import { planOfficialHandoff } from '../calculations/official-handoff-plan.js?v=20261228-v1';
@@ -8,7 +8,7 @@ async function showRankRefresh(){
  try{
   const [receipt,audit]=await Promise.all([readTeamRankRefreshReceipt(db),inspectTeamRankRefresh(db)]);
   $('rankReceipt').textContent=receipt?.status==='verified'?'全チーム再計算済み（サーバー確認済み）：'+receipt.processed+'チーム／更新 '+receipt.changed+'件／登録試合の対戦ランク更新 '+receipt.gameRanksUpdated+'件。':'全チーム再計算：サーバー書込・照合待ち（ログイン済み端末のR32起動時に自動処理）。';
-  $('rankAudit').textContent='現在のサーバーデータで再計算：対象 '+audit.teams+'チーム、Team Power順位対象 '+audit.powerRanked+'チーム、ランク付与 '+audit.letterRanked+'チーム、保存値との差異 '+audit.changed+'チーム。';
+  $('rankAudit').textContent='現在のサーバーデータで再計算：対象 '+audit.teams+'チーム、Team Power順位対象 '+audit.powerRanked+'チーム、本年度ランク付与 '+audit.letterRanked+'チーム、前年のみ参考 '+audit.referenceOnly+'チーム、保存値との差異 '+audit.changed+'チーム。';
  }catch(e){$('rankReceipt').textContent='再計算状況を確認できません。';console.warn('Rank audit failed',e);}
 }
 void showRankRefresh();
