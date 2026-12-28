@@ -19,6 +19,8 @@
 
 - Team letter ranks are based on the highest confirmed prefectural placement in the current season only, including prefectural newcomer championships. Earlier season ranks are shown separately as reference; teams with no confirmed current-season rank are unranked and sort below E. Do not carry a previous rank into a different season or into a current game. Keep the existing Team Power tournament weights and historical bonus unchanged.
 
+- In opponent-team tournament search and individual opponent achievement displays, include only JBA or affiliated association/federation and official school-athletics competitions. Preserve non-official tournaments and game records for registration/editing; exclude exchanges/invitations and events with unconfirmed organizer status from these achievement views. Keep the existing Team Power/rank policies independent.
+
 ## Work workflow
 
 1. Open this repository and inspect the latest main and any existing changes before editing. An empty Work workspace is not evidence that the GitHub repository is unavailable.

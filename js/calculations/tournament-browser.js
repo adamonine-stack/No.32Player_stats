@@ -1,3 +1,4 @@
+import { isJbaOfficialTournamentEvent, isExplicitNonOfficialTournament } from './official-tournament-visibility.js?v=20261228-official-only-v1';
 import { normalizeTeamNameForMatching } from './team-name-matching.js';
 import { placementSeason, placementLabelToRank } from './opponent-team-calculations.js';
 
@@ -51,7 +52,7 @@ function placeValue(label){
  const b=s.match(/ベスト(\d+)/);if(b)return +b[1]+.5;
  return 999;
 }
-export function buildTournamentCatalog({tournaments=[],teams=[],games=[],supplement=[]}={}){
+export function buildTournamentCatalog({tournaments=[],teams=[],games=[],supplement=[],officialOnly=false}={}){
  const index=new Map();
  const add=(id,meta)=>{const event={id,name:nameOf(meta)||id,shortName:meta.shortName||'',year:yearOf(meta),gender:genderOf(meta),prefecture:prefOf(meta),placements:[],games:[],sources:new Set(sourceList(meta)),master:meta};index.set(id,event);return event};
  for(const t of tournaments)if(t.id)add(t.id,t);
@@ -66,15 +67,15 @@ export function buildTournamentCatalog({tournaments=[],teams=[],games=[],supplem
    const e=get(p,'placement');e.placements.push({team,p});for(const x of sourceList(p))e.sources.add(x);
  }
  for(const g of [...games,...supplement]){if(!g.tournamentId&&!nameOf(g))continue;const e=get(g,supplement.includes(g)?'supplement':'game');e.games.push(g);for(const x of sourceList(g))e.sources.add(x)}
- return [...index.values()].map(e=>{const resolve=teamResolver(teams,e);const games=new Map();
-   for(const raw of e.games){const g=resolveGame(raw,resolve);const pair=[g.a.key,g.b.key].sort().join('|');const baseKey=[g.stage,pair].join('|');const key=[...games.keys()].find(k=>k.startsWith(baseKey+'|')&&(!g.date||!games.get(k).date||games.get(k).date===g.date))||baseKey+'|'+(g.date||'');const prior=games.get(key);
+ return [...index.values()].filter(e=>!officialOnly||isJbaOfficialTournamentEvent(e)).map(e=>{const resolve=teamResolver(teams,e);const games=new Map();
+   for(const raw of e.games){if(officialOnly&&isExplicitNonOfficialTournament(raw))continue;const g=resolveGame(raw,resolve);const pair=[g.a.key,g.b.key].sort().join('|');const baseKey=[g.stage,pair].join('|');const key=[...games.keys()].find(k=>k.startsWith(baseKey+'|')&&(!g.date||!games.get(k).date||games.get(k).date===g.date))||baseKey+'|'+(g.date||'');const prior=games.get(key);
      if(!prior){games.set(key,g);continue}
      const sameScore=g.winner?.key===prior.winner?.key&&Math.max(g.sa??-1,g.sb??-1)===Math.max(prior.sa??-1,prior.sb??-1)&&Math.min(g.sa??-1,g.sb??-1)===Math.min(prior.sa??-1,prior.sb??-1);
      if(sameScore){if(prior.conflict&&!g.conflict)games.set(key,g);continue}
      games.set(key,{...prior,conflict:true,duplicateConflict:true});
    }
    const rows=new Map();
-   for(const {team,p} of e.placements){const label=string(p.placementLabel||p.placement)||'出場';const r=resolve(team.teamName,team.id),confirmed=p.placementConfirmed!==false&&p.resultConfirmed!==false&&!/未確認|未検証|出場|参加|棄権/.test(label);const old=rows.get(r.key);const row={...r,label,confirmed,rank:confirmed?placementLabelToRank(label)||'—':'—',team,source:'大会成績',conflict:false};if(!old||(!old.confirmed&&confirmed))rows.set(r.key,row);else if(old.confirmed&&confirmed&&placeValue(old.label)!==placeValue(label))rows.set(r.key,{...old,conflict:true})}
+   for(const {team,p} of e.placements){if(officialOnly&&isExplicitNonOfficialTournament(p))continue;const label=string(p.placementLabel||p.placement)||'出場';const r=resolve(team.teamName,team.id),confirmed=p.placementConfirmed!==false&&p.resultConfirmed!==false&&!/未確認|未検証|出場|参加|棄権/.test(label);const old=rows.get(r.key);const row={...r,label,confirmed,rank:confirmed?placementLabelToRank(label)||'—':'—',team,source:'大会成績',conflict:false};if(!old||(!old.confirmed&&confirmed))rows.set(r.key,row);else if(old.confirmed&&confirmed&&placeValue(old.label)!==placeValue(label))rows.set(r.key,{...old,conflict:true})}
    const derive=(t,label)=>{const old=rows.get(t.key);const confirmed=label!=='出場';if(!old||(!old.confirmed&&confirmed)||(old.source==='試合結果'&&confirmed&&old.label.startsWith('ベスト')&&placeValue(label)<placeValue(old.label)))rows.set(t.key,{...t,label,confirmed,rank:confirmed?placementLabelToRank(label)||'—':'—',source:'試合結果',conflict:false});else if(confirmed&&old.confirmed&&placeValue(old.label)!==placeValue(label)&&!(label.startsWith('ベスト')&&placeValue(old.label)<=placeValue(label)))rows.set(t.key,{...old,conflict:true})};
    const matches=[...games.values()];for(const g of matches){derive(g.a,'出場');derive(g.b,'出場')}
    // A final decides only champion and runner-up, not arbitrary positions among eliminated teams.

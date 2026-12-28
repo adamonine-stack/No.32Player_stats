@@ -1,6 +1,6 @@
 import { collection, doc, getDocFromServer, getDocsFromServer, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore.js';
-import { JWC_BRACKET_SUPPLEMENT } from '../data/2026-jwc-bracket-supplement.js?v=20261228-tournament-browser-v3';
-import { planBracketSupplement } from '../calculations/tournament-browser.js?v=20261228-tournament-browser-v3';
+import { JWC_BRACKET_SUPPLEMENT } from '../data/2026-jwc-bracket-supplement.js?v=20261228-official-only-v1';
+import { planBracketSupplement } from '../calculations/tournament-browser.js?v=20261228-official-only-v1';
 export const BRACKET_SUPPLEMENT_RECEIPT='officialJwcBracketSupplement20261228v3';
 const asRows=s=>s.docs.map(d=>({...d.data(),id:d.id}));
 let running=null;
