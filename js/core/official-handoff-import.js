@@ -1,8 +1,17 @@
+import { readTeamRankRefreshReceipt, inspectTeamRankRefresh } from './team-rank-refresh.js?v=20261228-rank-v1';
 import { ensureOfficialHandoffImport, readOfficialHandoffReceipt } from './official-handoff-auto.js?v=20261228-auto-v1';
 import { auth, db, onAuthStateChanged, collection, doc, getDocsFromServer, serverTimestamp } from './firebase.js';
 import { planOfficialHandoff } from '../calculations/official-handoff-plan.js?v=20261228-v1';
 const $=id=>document.getElementById(id);
 async function showReceipt(){try{const receipt=await readOfficialHandoffReceipt(db);$('receipt').textContent=receipt?.status==='verified'?'自動取込登録済み（サーバー照合済み）：新規試合 '+receipt.counts.createdGames+'件、既存一致 '+receipt.counts.alreadyGames+'件、試合保留 '+(receipt.counts.held+receipt.counts.conflictGames)+'件。':receipt?.status==='committed'?'Firestoreへの書込み済み・サーバー照合待ち。':'自動取込：未反映（ログイン済み端末で通常どおりR32を開くと処理します）。';}catch(e){$('receipt').textContent='自動取込の状態を確認できません。';}}
+async function showRankRefresh(){
+ try{
+  const [receipt,audit]=await Promise.all([readTeamRankRefreshReceipt(db),inspectTeamRankRefresh(db)]);
+  $('rankReceipt').textContent=receipt?.status==='verified'?'全チーム再計算済み（サーバー確認済み）：'+receipt.processed+'チーム／更新 '+receipt.changed+'件／登録試合の対戦ランク更新 '+receipt.gameRanksUpdated+'件。':'全チーム再計算：サーバー書込・照合待ち（ログイン済み端末のR32起動時に自動処理）。';
+  $('rankAudit').textContent='現在のサーバーデータで再計算：対象 '+audit.teams+'チーム、Team Power順位対象 '+audit.powerRanked+'チーム、ランク付与 '+audit.letterRanked+'チーム、保存値との差異 '+audit.changed+'チーム。';
+ }catch(e){$('rankReceipt').textContent='再計算状況を確認できません。';console.warn('Rank audit failed',e);}
+}
+void showRankRefresh();
 void showReceipt();
 let active=null,busy=false,previewed=null;
 const labels={source:'CSV抽出試合数',held:'大会名不一致のため保留',createdGames:'新規試合',alreadyGames:'既存と一致した試合',conflictGames:'試合・大会の照合保留',newTournaments:'新規大会',newTeams:'新規対戦チーム',updatedTeams:'既存対戦チーム更新',placements:'大会成績登録・更新',eligiblePlacements:'うちPower評価対象',womenGames:'うち女子の新規試合（別大会）'};

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'r32-shell-20261228-official-handoff-v2';
+const CACHE_NAME = 'r32-shell-20261228-rank-refresh-v1';
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -70,7 +70,7 @@ const APP_SHELL = [
   "./js/ui/mobile-modal-viewport-fit.js?v=20260912-mobile-only-v1",
   "./js/ui/game-history-view-mode.js?v=20261224-history-select-v1",
   "./js/ui/assist-history-selection.js?v=20261224-history-select-v1",
-  "./js/app.js?v=20261228-official-handoff-v2",
+  "./js/app.js?v=20261228-rank-refresh-v1",
   "./js/calculations/assist-play-calculations.js?v=20261224-history-select-v1",
   "./js/core/assist-play-store.js?v=20261224-history-select-v1",
   "./js/ui/detail-stats-actions.js?v=20261224-team-game-detail-v1",
